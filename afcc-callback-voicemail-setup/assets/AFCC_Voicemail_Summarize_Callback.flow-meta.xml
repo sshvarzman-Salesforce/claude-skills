@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <description>Gets the transcript of the linked voice call.</description>
+        <name>get_transcript</name>
+        <label>get transcript</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>getConvTscpForRecord</actionName>
+        <actionType>getConvTscpForRecord</actionType>
+        <connector>
+            <targetReference>Needs_Summary</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recordId</name>
+            <value><elementReference>$Record.WhatId</elementReference></value>
+        </inputParameters>
+        <nameSegment>getConvTscpForRecord</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <actionCalls>
+        <description>Summarizes the transcript with the AFCC Voicemail Summary prompt template.</description>
+        <name>create_summary</name>
+        <label>create summary</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>AFCC_Voicemail_Reason_Summary</actionName>
+        <actionType>generatePromptResponse</actionType>
+        <connector>
+            <targetReference>updateRecord</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>Input:Transcript</name>
+            <value><elementReference>get_transcript.conversationTranscript</elementReference></value>
+        </inputParameters>
+        <nameSegment>AFCC_Voicemail_Reason_Summary</nameSegment>
+        <offset>0</offset>
+        <outputParameters>
+            <assignToReference>summaryText</assignToReference>
+            <name>promptResponse</name>
+        </outputParameters>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
+    <decisions>
+        <description>Skip when the transcript is not ready yet (the 1-minute backup path retries) or when the fast path already summarized the request.</description>
+        <name>Needs_Summary</name>
+        <label>Needs Summary?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Skip</defaultConnectorLabel>
+        <rules>
+            <name>Transcript_Ready_Not_Summarized</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>get_transcript.conversationTranscript</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>alreadySummarized</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>create_summary</targetReference>
+            </connector>
+            <label>Transcript Ready</label>
+        </rules>
+    </decisions>
+    <description>When a Contact Request is created for a voice call (Related To starts with 0LQ), fetch the voicemail transcript, summarize it, and write the summary to Request Description.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>alreadySummarized</name>
+        <dataType>Boolean</dataType>
+        <expression>IF(ISBLANK({!$Record.RequestDescription}), false, CONTAINS({!$Record.RequestDescription}, &quot;Transcript:&quot;))</expression>
+    </formulas>
+    <formulas>
+        <description>Short category from the left of the pipe in the prompt response; falls back to Other.</description>
+        <name>descriptionText</name>
+        <dataType>String</dataType>
+        <expression>IF(FIND(&quot;|&quot;, {!summaryText}) = 0, {!summaryText}, TRIM(MID({!summaryText}, FIND(&quot;|&quot;, {!summaryText}) + 1, 4000))) &amp; BR() &amp; BR() &amp; &quot;Transcript:&quot; &amp; BR() &amp; SUBSTITUTE({!get_transcript.conversationTranscript}, &quot;&lt;br&gt;&quot;, BR())</expression>
+    </formulas>
+    <formulas>
+        <name>reasonText</name>
+        <dataType>String</dataType>
+        <expression>IF(FIND(&quot;|&quot;, {!summaryText}) = 0, &quot;Other&quot;, CASE(TRIM(LEFT({!summaryText}, FIND(&quot;|&quot;, {!summaryText}) - 1)), &quot;Account&quot;, &quot;Account&quot;, &quot;Billing&quot;, &quot;Billing&quot;, &quot;Case&quot;, &quot;Case&quot;, &quot;General&quot;, &quot;General&quot;, &quot;Order&quot;, &quot;Order&quot;, &quot;Product&quot;, &quot;Product&quot;, &quot;Other&quot;))</expression>
+    </formulas>
+    <interviewLabel>AFCC Voicemail Summarize Callback {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>AFCC Voicemail Summarize Callback</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value><stringValue>AUTO_LAYOUT_CANVAS</stringValue></value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>updateRecord</name>
+        <label>updateRecord</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>RequestDescription</field>
+            <value><elementReference>descriptionText</elementReference></value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RequestReason</field>
+            <value><elementReference>reasonText</elementReference></value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>Contains</operator>
+            <value><stringValue>0LQ</stringValue></value>
+        </filters>
+        <object>ContactRequest</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <scheduledPaths>
+            <connector>
+                <targetReference>get_transcript</targetReference>
+            </connector>
+            <pathType>AsyncAfterCommit</pathType>
+        </scheduledPaths>
+        <scheduledPaths>
+            <name>Summarize_After_Call</name>
+            <connector>
+                <targetReference>get_transcript</targetReference>
+            </connector>
+            <label>Summarize After Call</label>
+            <offsetNumber>1</offsetNumber>
+            <offsetUnit>Minutes</offsetUnit>
+            <timeSource>RecordTriggerEvent</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>summaryText</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

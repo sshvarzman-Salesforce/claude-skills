@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPromptTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <activeVersionIdentifier>is1wFAkgyUrTKBQWIiHPhuzk5CwjSGNE/geiRGv8+H4=_1</activeVersionIdentifier>
+    <description>Returns a picklist category and a short call-reason summary for a voicemail transcript.</description>
+    <developerName>AFCC_Voicemail_Reason_Summary</developerName>
+    <masterLabel>AFCC Voicemail Reason and Summary</masterLabel>
+    <overridable>false</overridable>
+    <templateVersions>
+        <content>You are processing a voicemail left by a customer for a contact center team. Using the transcript below, reply in exactly this format on ONE line:
+
+Category | Summary
+
+Category must be exactly one of: Account, Billing, Case, General, Order, Product, Other.
+Summary is one or two short sentences that start with &quot;Call reason:&quot;, state why the customer called, and end by saying whether this is a potential sales enquiry or a service request. Do not invent details that are not in the message. If the message is empty or unintelligible, reply exactly: Other | Call reason: No clear message was left.
+
+Voicemail transcript:
+{!$Input:Transcript}</content>
+        <inputs>
+            <apiName>Transcript</apiName>
+            <definition>primitive://String</definition>
+            <masterLabel>Transcript</masterLabel>
+            <referenceName>Input:Transcript</referenceName>
+            <required>true</required>
+        </inputs>
+        <isCitationEnabled>false</isCitationEnabled>
+        <primaryModel>sfdc_ai__DefaultGPT4OmniMini</primaryModel>
+        <status>Published</status>
+        <versionIdentifier>is1wFAkgyUrTKBQWIiHPhuzk5CwjSGNE/geiRGv8+H4=_1</versionIdentifier>
+    </templateVersions>
+    <type>native_voice__voiceMessageSummary</type>
+    <visibility>Global</visibility>
+</GenAiPromptTemplate>

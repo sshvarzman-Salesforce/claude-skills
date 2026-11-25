@@ -43,9 +43,10 @@ Restart Claude Code (or start a new session) and the skills appear in the availa
 
 ## Skills included
 
-160 skills, listed alphabetically:
+161 skills, listed alphabetically:
 
 - `activating-datacloud`
+- `afcc-callback-voicemail-setup`
 - `agentforce-observability-data`
 - `agentforce-skills-research`
 - `agentforce-voice-builder`
@@ -204,6 +205,10 @@ Restart Claude Code (or start a new session) and the skills appear in the availa
 - `validating-slds`
 
 ### Recently added
+
+**AFCC callbacks + voicemail setup (guided)** - a four-phase, checklist-driven setup of IVR callbacks and caller voicemail on Agentforce Contact Center Native Voice (Salesforce Voice). The caller presses 1 for a callback, the Contact Request is routed through a callback queue to the next available rep, and an optional voice message is recorded, transcribed and summarized by an AI prompt (with a reason) onto the Contact Request. Starts with a read-only audit (PASS / FAIL / UNKNOWN per prerequisite), then prerequisites, callback, voicemail and a final test matrix (T1-T8); small reversible changes with dry-run deploys, and a human places the test calls. Ships `scripts/audit_org.py` (read-only audit), `scripts/render_callback_flow.py` (renders the Omni-Channel flow for your org from a JSON config), the summary flow and prompt template, and a lessons file. Not in v1: scheduled callbacks, preview/auto-dial, a different callback number, voicemail by email. Needs the `sf` CLI logged in to the target org, Python 3 and admin rights; try it on a demo/sandbox org first.
+
+- `afcc-callback-voicemail-setup`
 
 **Populating Agentforce Observability dashboards (STDM data)** — how Agentforce Observability (Analytics + Optimization → Insights / Sessions & Intents) gets its data from the Session Tracing Data Model (STDM), and the ways to seed synthetic, industry-specific sessions that render correctly and tell a deliberate quality story. Covers the `SDO_Agentforce_Observability` QBrix architecture (custom objects → SalesforceDotCom data streams → Data Kit DMO mappings) AND the non-SDO path (push synthetic STDM rows straight into the `ssot__AiAgent*__dlm` DMOs via the Data Cloud Ingestion API, for trial/sandbox/demo orgs that can't install the QBrix). Distinct from `observing-agentforce`, which READS/analyzes STDM traces to debug production agents — this one POPULATES them. Ships a Python reference impl (`dc_client.py`, `seed_reference.py`, `stdm_schema.py`) and playbooks for non-SDO ingestion, onboarding, the semantic model, and rebranding the seeder.
 

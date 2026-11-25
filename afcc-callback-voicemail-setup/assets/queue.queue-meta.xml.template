@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Callback queue. File name = <QueueDeveloperName>.queue-meta.xml. Replace {{...}}. Remove <queueMembers> if you will add members in Setup.
+     queueMembers must come before queueRoutingConfig. Do NOT add VoiceCall to a queue mapped to a contact center. -->
+<Queue xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesIncludeBosses>true</doesIncludeBosses>
+    <doesSendEmailToMembers>false</doesSendEmailToMembers>
+    <name>{{CALLBACK_QUEUE_LABEL}}</name>
+    <queueMembers>
+        <users>
+            <user>{{QUEUE_MEMBER_USERNAME}}</user>
+        </users>
+    </queueMembers>
+    <queueRoutingConfig>{{ROUTING_CONFIG_DEVELOPER_NAME}}</queueRoutingConfig>
+    <queueSobject>
+        <sobjectType>ContactRequest</sobjectType>
+    </queueSobject>
+</Queue>
