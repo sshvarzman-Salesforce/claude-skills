@@ -377,7 +377,7 @@
         <inputAssignments>
             <field>PreferredPhone</field>
             <value>
-                <stringValue>+1-628-236-3913</stringValue>
+                <stringValue><callback-number></stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
