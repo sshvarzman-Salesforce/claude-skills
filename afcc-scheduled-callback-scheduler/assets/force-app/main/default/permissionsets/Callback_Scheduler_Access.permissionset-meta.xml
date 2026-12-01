@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>CallbackSchedulerController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>Callback Scheduler tab: slots object, the booking flow, the Callback Type field on Contact Request.</description>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Callback_Slot__c.Remaining__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ContactRequest.Callback_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <flowAccesses>
+        <enabled>true</enabled>
+        <flow>Schedule_Callback</flow>
+    </flowAccesses>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Callback Scheduler Access</label>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <object>Callback_Slot__c</object>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <tabSettings>
+        <tab>Callback_Scheduler</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

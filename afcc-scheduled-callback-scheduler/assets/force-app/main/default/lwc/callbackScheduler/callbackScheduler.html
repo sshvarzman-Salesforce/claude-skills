@@ -1,0 +1,97 @@
+<template>
+    <div class="cs-page">
+        <div class="cs-card">
+            <aside class="cs-side">
+                <div class="cs-brand">
+                    <lightning-icon icon-name="standard:call" size="medium" alternative-text="Callback"></lightning-icon>
+                </div>
+                <h1 class="cs-title">Schedule a callback</h1>
+                <p class="cs-sub">Pick a 30 minute time. The callback is placed in the Scheduled Callbacks queue when that time starts.</p>
+                <ul class="cs-facts">
+                    <li><lightning-icon icon-name="utility:clock" size="x-small" alternative-text="Duration"></lightning-icon><span>30 minute slots</span></li>
+                    <li><lightning-icon icon-name="utility:world" size="x-small" alternative-text="Time zone"></lightning-icon><span>Eastern Time (ET), 9:00 AM - 5:00 PM</span></li>
+                    <li><lightning-icon icon-name="utility:date_input" size="x-small" alternative-text="Days"></lightning-icon><span>Next 7 business days</span></li>
+                </ul>
+                <div class="cs-legend">
+                    <span class="cs-key cs-key_open"></span>Open
+                    <span class="cs-key cs-key_selected"></span>Selected
+                    <span class="cs-key cs-key_off"></span>Full or passed
+                </div>
+                <div class="cs-reset">
+                    <lightning-button variant="neutral" label="Reset all slots" icon-name="utility:undo" onclick={handleReset} disabled={busy}></lightning-button>
+                    <p class="cs-hint">Gives every slot 5 callbacks again. Bookings already made stay in the queue.</p>
+                </div>
+            </aside>
+
+            <section class="cs-main">
+                <template lwc:if={loading}>
+                    <div class="cs-wait"><lightning-spinner alternative-text="Loading slots" size="medium"></lightning-spinner></div>
+                </template>
+                <template lwc:elseif={noSlots}>
+                    <div class="cs-empty">
+                        <lightning-icon icon-name="utility:event" size="large" alternative-text="No slots"></lightning-icon>
+                        <h2>No slots yet</h2>
+                        <p>Create the slots for the next 7 business days.</p>
+                        <lightning-button variant="brand" label="Create slots" onclick={handleReset} disabled={busy}></lightning-button>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <h2 class="cs-h2">Select a date and time</h2>
+                    <div class="cs-days">
+                        <template for:each={dayTabs} for:item="d">
+                            <button key={d.dateKey} type="button" class={d.cls} data-day={d.dateKey} onclick={pickDay}>
+                                <span class="cs-day__wd">{d.weekday}</span>
+                                <span class="cs-day__md">{d.monthDay}</span>
+                                <span class="cs-day__left">{d.leftText}</span>
+                            </button>
+                        </template>
+                    </div>
+                    <div class="cs-dayline">{dayLongLabel}</div>
+                    <div class="cs-slots">
+                        <template for:each={slotCells} for:item="s">
+                            <button key={s.id} type="button" class={s.cls} data-slot={s.id} disabled={s.disabled} onclick={pickSlot}>
+                                <span class="cs-slot__time">{s.timeLabel}</span>
+                                <span class="cs-slot__left">{s.leftText}</span>
+                            </button>
+                        </template>
+                    </div>
+                </template>
+            </section>
+
+            <section class="cs-form">
+                <template lwc:if={slot}>
+                    <h2 class="cs-h2">Confirm callback</h2>
+                    <div class="cs-picked">
+                        <lightning-icon icon-name="utility:event" size="x-small" alternative-text="Selected time"></lightning-icon>
+                        <div>
+                            <div class="cs-picked__label">Estimated callback time</div>
+                            <div class="cs-picked__when">{pickedWhen}</div>
+                            <div class="cs-picked__day">{pickedDay}</div>
+                            <div class="cs-picked__sub">{pickedSub}</div>
+                        </div>
+                    </div>
+
+                    <div class="cs-field">
+                        <lightning-record-picker label="Contact (optional)" object-api-name="Contact" placeholder="Search contacts..." value={contactId} onchange={handleContact}></lightning-record-picker>
+                    </div>
+                    <div class="cs-field">
+                        <lightning-input type="tel" label="Callback phone number (optional)" placeholder="e.g. 344 555 0100" value={phone} onchange={handlePhone}></lightning-input>
+                    </div>
+                    <div class={phoneNoteClass}>{phoneNote}</div>
+
+                    <template lwc:if={errorText}><div class="cs-msg cs-msg_bad">{errorText}</div></template>
+                    <template lwc:if={okText}><div class="cs-msg cs-msg_ok">{okText}</div></template>
+
+                    <lightning-button class="cs-book" variant="brand" label="Schedule callback" onclick={handleBook} disabled={cannotBook}></lightning-button>
+                </template>
+                <template lwc:else>
+                    <div class="cs-form__empty">
+                        <lightning-icon icon-name="utility:touch_action" size="small" alternative-text="Pick a time"></lightning-icon>
+                        <p>Select a time to book a callback.</p>
+                        <template lwc:if={okText}><div class="cs-msg cs-msg_ok">{okText}</div></template>
+                    </div>
+                </template>
+            </section>
+        </div>
+    </div>
+</template>

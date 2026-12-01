@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Callback_Type__c</fullName>
+    <description>How the callback was requested. Used for reporting (queued in the IVR vs booked for a slot).</description>
+    <label>Callback Type</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Queued Callback</fullName>
+                <default>false</default>
+                <label>Queued Callback</label>
+            </value>
+            <value>
+                <fullName>Scheduled Callback</fullName>
+                <default>false</default>
+                <label>Scheduled Callback</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

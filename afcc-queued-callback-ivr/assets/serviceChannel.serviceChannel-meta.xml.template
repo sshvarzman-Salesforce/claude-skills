@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Service channel for Contact Requests. File name = <ChannelDeveloperName>.serviceChannel-meta.xml (example dev name: Callback).
+     Same shape as the Phone channel; do not add serviceChannelFieldPriorities. -->
+<ServiceChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <doesMinimizeWidgetOnAccept>true</doesMinimizeWidgetOnAccept>
+    <hasAfterConvoWorkTimer>false</hasAfterConvoWorkTimer>
+    <hasAutoAcceptEnabled>false</hasAutoAcceptEnabled>
+    <isInterruptible>false</isInterruptible>
+    <label>{{CALLBACK_CHANNEL_LABEL}}</label>
+    <relatedEntityType>ContactRequest</relatedEntityType>
+</ServiceChannel>

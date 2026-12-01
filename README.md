@@ -1,6 +1,6 @@
 # Claude Code Skills
 
-A collection of **160 Claude Code skills** for Salesforce development — Agentforce, Service Cloud, OmniStudio, Data Cloud, LWC, metadata, B2B Commerce, and more. Each skill is a self-contained folder with a `SKILL.md` (and optional `references/` and `assets/`) that Claude Code loads on demand.
+A collection of **164 Claude Code skills** for Salesforce development — Agentforce, Service Cloud, OmniStudio, Data Cloud, LWC, metadata, B2B Commerce, and more. Each skill is a self-contained folder with a `SKILL.md` (and optional `references/` and `assets/`) that Claude Code loads on demand.
 
 ## What is a skill?
 
@@ -43,10 +43,13 @@ Restart Claude Code (or start a new session) and the skills appear in the availa
 
 ## Skills included
 
-161 skills, listed alphabetically:
+164 skills, listed alphabetically:
 
 - `activating-datacloud`
+- `afcc-callback-routing-design`
 - `afcc-callback-voicemail-setup`
+- `afcc-queued-callback-ivr`
+- `afcc-scheduled-callback-scheduler`
 - `agentforce-observability-data`
 - `agentforce-skills-research`
 - `agentforce-voice-builder`
@@ -205,6 +208,12 @@ Restart Claude Code (or start a new session) and the skills appear in the availa
 - `validating-slds`
 
 ### Recently added
+
+**Callbacks on Salesforce Voice: in-queue, scheduled, and the routing design** - three skills built and tested together in an SDO org (Dec 2026). `afcc-queued-callback-ivr` builds the Omni-Channel IVR flow that reads the estimated wait and place in line, offers a callback (same number, or a different number read back and confirmed with one retry) and creates a Contact Request in its own queue that shares the voice calls' routing configuration, so callbacks and calls are served in arrival order (the caller keeps their place in line). `afcc-scheduled-callback-scheduler` builds a Calendly-style Callback Scheduler tab for the Service Console (30-minute slots, 5 callbacks per slot, interval labels, grayed full/past slots, reset button, optional contact and typed phone) plus the autolaunched booking flow that uses Route Work "Schedule work item routing" to push the callback into a Scheduled Callbacks queue when the slot starts. `afcc-callback-routing-design` explains the Omni-Channel ordering rules (priority, secondary priority, TargetAcceptDateTime, request time; queues do not matter), the two priority options for scheduled callbacks, a map of typical customer callback scenarios to built vs not built (chat after-hours, WFM slots, AI-agent booking, same-rep callbacks with a queue per agent, auto-dial, reporting), how to build each missing piece, and an Apex action that returns an agent's capacity percentage. Each skill ships a render script that rebuilds its flow from a JSON config (verified to reproduce the deployed flows), the metadata assets, test scripts and a gotchas list. **Not verified on a live call:** the full IVR call path, the keypad number entry, the spoken wait time, and a scheduled callback reaching a rep at its slot time; each SKILL.md lists exactly what was and was not tested.
+
+- `afcc-callback-routing-design`
+- `afcc-queued-callback-ivr`
+- `afcc-scheduled-callback-scheduler`
 
 **AFCC callbacks + voicemail setup (guided)** - a four-phase, checklist-driven setup of IVR callbacks and caller voicemail on Agentforce Contact Center Native Voice (Salesforce Voice). The caller presses 1 for a callback, the Contact Request is routed through a callback queue to the next available rep, and an optional voice message is recorded, transcribed and summarized by an AI prompt (with a reason) onto the Contact Request. Starts with a read-only audit (PASS / FAIL / UNKNOWN per prerequisite), then prerequisites, callback, voicemail and a final test matrix (T1-T8); small reversible changes with dry-run deploys, and a human places the test calls. Ships `scripts/audit_org.py` (read-only audit), `scripts/render_callback_flow.py` (renders the Omni-Channel flow for your org from a JSON config), the summary flow and prompt template, and a lessons file. Not in v1: scheduled callbacks, preview/auto-dial, a different callback number, voicemail by email. Needs the `sf` CLI logged in to the target org, Python 3 and admin rights; try it on a demo/sandbox org first.
 
