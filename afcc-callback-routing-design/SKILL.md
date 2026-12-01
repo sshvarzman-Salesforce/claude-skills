@@ -1,12 +1,12 @@
 ---
 name: afcc-callback-routing-design
-version: 1.0
+version: 1.1
 description: Design guide for callbacks on Salesforce Voice / Omni-Channel - how queues, routing configurations and routing priorities decide who gets what first, how to make in-queue callbacks hold the caller's place in line, how to make scheduled callbacks go first or join the line, the exact ordering rules and their caveats, a map of typical customer callback scenarios (in-queue, after-hours chat, agent-scheduled, AI-agent-scheduled) to what is built and what is not, and how to build the missing pieces (WFM-driven slots, chat booking, same-rep callbacks with queue-per-agent, auto-dial, reporting, an Apex action that returns an agent's capacity percentage). Use when designing or explaining callback routing, choosing routing priorities, answering "does the callback keep its place in line", "can scheduled callbacks take precedence over calls", "can the callback go back to the same agent", or scoping a callback project against customer requirements.
 ---
 
 # Callback routing design (priorities, queues, scenarios)
 
-Companion to `afcc-queued-callback-ivr` (in-queue callbacks) and `afcc-scheduled-callback-scheduler` (time-slot booking). Read this first when you must explain or choose the routing behavior.
+Companion to `afcc-queued-callback-ivr` (callback offered at the start of the call), `afcc-inqueue-callback-experience` (callback offered at any moment of the wait, with hold music, keeping the original place) and `afcc-scheduled-callback-scheduler` (time-slot booking). Read this first when you must explain or choose the routing behavior.
 
 ## 1. How Omni-Channel decides what a free rep gets (queue-based routing)
 Source: Salesforce Slack #technical-omnichannel-routing (Craig Paterson, Sasha Golubova) plus general Omni knowledge. "Unverified" = not confirmed in a source; test it.
@@ -26,7 +26,8 @@ Source: Salesforce Slack #technical-omnichannel-routing (Craig Paterson, Sasha G
 | **In-queue callbacks** | callback queue (Contact Request) | callback channel (ContactRequest) | **the SAME routing configuration as the voice queue** |
 | **Scheduled callbacks** | Scheduled Callbacks queue (Contact Request) | the same callback channel | Option A: its own config with a **lower number** (example: 2 vs 3) -> goes first when due. Option B: the **same config** as voice -> joins the line |
 
-- **In-queue callback holds the place in line:** same routing config (same priority, nothing secondary) in two queues = one list ordered by arrival. The callback is offered at the **start** of the call so its arrival time is about the same as the call's. (Do not offer it late in the call: the place is then not held.)
+- **In-queue callback holds the place in line:** same routing config (same priority, nothing secondary) in two queues = one list ordered by arrival. The callback is offered at the **start** of the call so its arrival time is about the same as the call's. (If you offer it later in the call, the place is not held **by default**.)
+- **Callback offered mid-wait, still holding the original place (skill `afcc-inqueue-callback-experience`):** stamp the time the caller entered the main flow (first element), hand it to the in-queue flow (Set In-Queue Experience, `flowParametersJson`, as **TEXT**), and give it to Route Work as **`requestedDateTime`** on the callback's routing. The same lever fixes Option B of scheduled callbacks (`requestedDateTime` = slot start). The platform labels `requestedDateTime` "used for Speed to Answer reporting"; that it also decides the push order is **unverified**: test it (section 5).
 - **Scheduled callbacks - Option A (precedence):** lower priority number = better. When the slot starts the callback is offered before waiting calls and queued callbacks. It never interrupts a rep on a call (capacity 100%).
 - **Scheduled callbacks - Option B (same line):** shares the voice routing config, so at the slot time it takes its turn by request time. **Caveat:** if "request time" is the booking time (days earlier) it would jump the line. Fix to try: set Route Work `requestedDateTime` = slot start in the `Schedule_Callback` flow, then test the push order (section 5).
 - Callback routing configurations: Percentage of capacity **100**, routing model Most Available or Least Active (External Routing is incompatible with Native Voice). The rep's presence status must include **both** channels (e.g. "Phone & Callbacks - Available").
@@ -35,7 +36,7 @@ Source: Salesforce Slack #technical-omnichannel-routing (Craig Paterson, Sasha G
 ## 3. Customer scenarios -> status
 | Scenario (typical wording) | Status | How |
 |---|---|---|
-| 1 In-queue callback: caller waiting, wait is long, asks for a callback the same day and keeps their place | **Built** (`afcc-queued-callback-ivr`) | IVR offers it at the start; shared routing config. A "only when the wait is long" gate is a Decision on `estimatedWaitTime` / `queueSize` (unit of estimatedWaitTime assumed seconds, unverified). |
+| 1 In-queue callback: caller waiting, wait is long, asks for a callback the same day and keeps their place | **Built** (`afcc-queued-callback-ivr` at the start of the call; `afcc-inqueue-callback-experience` at any moment of the wait) | IVR offers it at the start; shared routing config; mid-wait offers carry the entry time as `requestedDateTime`. A "only when the wait is long" gate is a Decision on `estimatedWaitTime` / `queueSize` (`getQueueStatusAction` documents seconds). |
 | 2 After-hours callback from chat: customer picks a slot, slots limited per day, if today is full offer the next open day | **Not built** | Reuse `Callback_Slot__c` + the `Schedule_Callback` flow. Add: a chat (Messaging/ECv2) flow or Agentforce action that (a) checks Business Hours, (b) reads open slots (first day with `Remaining__c > 0` after now = "next open day"), (c) shows them (a card / quick replies), (d) calls `Schedule_Callback`. The customer has no Contact picked: pass the contact of the messaging session and the phone typed in chat. |
 | 3 Human-agent-scheduled callback with WFM-aware 30-minute slots by queue | **Partly built** | The scheduler tab is the booking screen. Missing: slots sized from WFM (below), a per-queue slot set, launching it from the live call/case (pass the VoiceCall as `WhatId`, the rep as the scheduling agent), returning to the same rep. |
 | 4 AI-agent-scheduled callbacks (handles scenario 3 too) | **Not built** | Expose `Schedule_Callback` as an agent action (flow action with Input slotId/contactId/phone) plus a "get open slots" action (an Apex invocable over `Callback_Slot__c`). External WFM calls would use an Apex callout / External Service. |
@@ -69,6 +70,10 @@ Source: Salesforce Slack #technical-omnichannel-routing (Craig Paterson, Sasha G
 
 ## 8. Platform facts learned
 - Route Work (`routeWork`) is a standard invocable action usable in any flow type (autolaunched included), not only voice flows. Inputs include `scheduledDateTime`, `routingStartOption` (**`ScheduledDateTime`** to schedule), `requestedDateTime`, `acceptBy`, `agentId`, `isAgentRequired`, `queueId`, `recordsToRouteType`.
+- **Set In-Queue Experience** (`inQueueFlowAction`, inputs `recordId`, `flowLabel` = the in-queue flow's API name, `minimumWaitTime`, `flowParametersJson`) runs a second Omni-Channel flow while the call waits; the second flow must be **active**. **Get In-Queue Status** (`getQueueStatusAction`, input `recordId`, outputs `queuePosition` 1 = next, `estimatedWaitTime` seconds) reads position and wait for a call that is already queued. Syntax and passing values: `afcc-inqueue-callback-experience`.
+- A DateTime handed to another flow as an input must be converted to text on purpose: `TEXT({!dt})` gives `2026-12-01 23:05:18Z` (GMT, seconds; back with `DATETIMEVALUE(SUBSTITUTE(SUBSTITUTE(t,"T"," "),"Z",""))`), while merging the variable directly into a string gives the local minute-only text `12/1/2026, 6:05 PM` (tested).
+- `ContactRequest.Callback_Type__c` (our field) is a restricted picklist: `Queued Callback`, `Scheduled Callback`.
+- An **active** flow cannot be deleted by metadata (deploying status Obsolete only adds a Draft version): deactivate and delete in Setup.
 - Salesforce Voice SSML: only `<break>` (max 3 s) and `<phoneme>`; no speed control.
 - Contact Request fields: `IsCallback`, `PreferredPhone`, `PreferredChannel`, `AvailableCallbackAttempts` (max 5), `DelayBetweenCallbackAttempts` (max 10,080 minutes), `IsPreviewCallback`, `WhoId`, `WhatId`.
 - Queue-based `PendingServiceRouting` rows cannot be deleted from Apex; use the REST/CLI delete (`sf data delete record`) or delete the work item.

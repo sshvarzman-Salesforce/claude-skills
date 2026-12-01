@@ -1,6 +1,6 @@
 ---
 name: afcc-queued-callback-ivr
-version: 1.0
+version: 1.1
 description: Build an in-queue callback IVR for Salesforce Voice (Agentforce Contact Center, Native Telephony) that holds the caller's place in line. At the start of the call the caller hears a greeting with the estimated wait time and place in line, then chooses a callback (same number, or a different number that is read back and confirmed) or to stay on the line. A callback becomes a Contact Request in its own queue that shares the voice calls' routing configuration, so callbacks and inbound calls are served in arrival order across both queues. Use when asked to set up queued callbacks, in-queue callbacks, "keep my place in line", callback IVR, Omni-Channel voice flow with Play Prompt / DTMF / Route Work, or to read wait time and queue position to a caller.
 ---
 
@@ -21,7 +21,7 @@ Builds the Omni-Channel flow **Queued Callback IVR** and wires it to a phone num
 Omni-Channel orders waiting work by the priority fields on the pending routing record, **not by queue**. When a rep frees up it looks across **all** queues the rep belongs to and pushes the best item. The order is: routing priority (the queue's routing configuration), then secondary priority, then TargetAcceptDateTime, then request time (oldest first).
 - Voice calls and callbacks are different objects, so they need **different queues** (one object type per queue; a Contact Request needs its own service channel).
 - Give **both queues the same routing configuration** (same priority number, nothing else set: no secondary priority, no accept-by date). They then tie on everything except request time, so the oldest request is pushed first **across both queues, as one list**.
-- The callback is offered at the **very start of the call**, so its request time is about the time the caller would have joined the line anyway. That is why "keeps the place" holds. If you ever offer callbacks late in the call, this stops being true.
+- The callback is offered at the **very start of the call**, so its request time is about the time the caller would have joined the line anyway. That is why "keeps the place" holds. If you offer callbacks **later** (while the caller waits), this stops being true **unless** you stamp the time the caller entered the flow and pass it as Route Work **`requestedDateTime`** on the callback. That is the design of skill **`afcc-inqueue-callback-experience`** (a second flow, run by Set In-Queue Experience, loops hold music and the callback offer; read it for the syntax of calling the second flow and of passing the date/time as TEXT).
 - The routing configuration for callbacks must use **Percentage of capacity = 100** and routing model Most Available or Least Active (External Routing is not supported by Native Voice).
 - The rep needs capacity on each item's channel, and a presence status that includes **both** the Phone and the Contact Request channels (for example "Phone & Callbacks - Available"). A rep who is full on one channel is skipped for that channel's items; skipped items keep their place.
 See skill `afcc-callback-routing-design` for the full ordering rules, the caveats, and what to do if you want a different behavior.
@@ -49,7 +49,7 @@ Write `cfg.json` (keys in `scripts/render_flow.py` header): live queue Id/label 
 Ask the user these three business questions, with the recommended default:
 - Offer the callback to **every** caller (default, simplest, good for demos) or only when the wait is long? (Add a Decision on `Check_Availability_for_Routing.estimatedWaitTime` / `queueSize` after the greeting; the unit of `estimatedWaitTime` is assumed to be seconds and is unverified.)
 - Preview callback (rep clicks to dial) or automatic dial when the rep accepts? (`IsPreviewCallback`.)
-- Set `Callback_Type__c = Queued Callback` for reporting? (Needs the picklist field on ContactRequest: see skill `afcc-scheduled-callback-scheduler`, `assets/.../Callback_Type__c.field-meta.xml`.)
+- Set `Callback_Type__c = Queued Callback` for reporting? (Needs the picklist field on ContactRequest: see skill `afcc-scheduled-callback-scheduler`, `assets/.../Callback_Type__c.field-meta.xml`. The picklist is **restricted** to `Queued Callback` and `Scheduled Callback`: there is no "In Queue Callback" value, `Queued Callback` is the in-queue type. Our live flow stamps it.)
 
 ### 3. Create what is missing (metadata)
 - **Service channel for Contact Requests**: `assets/serviceChannel.serviceChannel-meta.xml.template` (`relatedEntityType` ContactRequest). Deploy as `force-app/main/default/serviceChannels/<DevName>.serviceChannel-meta.xml`.
@@ -82,7 +82,7 @@ A failing flow emails the admin the failing element and all inputs.
 
 ## Gotchas (hard-won)
 - **Hand-made voice actions must match what Flow Builder writes**, or deploy says "can't find the ... action" (it reads like a missing permission, it is not): `playPromptAsyncAction` with `isWaitUntilCompleted true`, `offset 1`, `offsetUnit Days`, `timeoutPathUsage DisableTimeoutPath`, `recordId` as `<stringValue>{!recordId}</stringValue>`. Do not edit the template's action shape; to learn a new shape, add the one element in Flow Builder, retrieve the flow, copy the XML.
-- `checkAvailabilityForRouting`: `selectedOutputs` = **`GET_ALL`** ("Return all"); `ALL` fails at runtime. Outputs used: `estimatedWaitTime`, `queueSize`, `onlineAgentsCount`.
+- `checkAvailabilityForRouting`: `selectedOutputs` = **`GET_ALL`** ("Return all"); `ALL` fails at runtime. Outputs used: `estimatedWaitTime`, `queueSize`, `onlineAgentsCount`. For a call that is **already in the queue** use the separate action `getQueueStatusAction` ("Get In-Queue Status", input `recordId`, outputs `queuePosition` where 1 = next, and `estimatedWaitTime` documented in **seconds**); see `afcc-inqueue-callback-experience`.
 - A Play Prompt that collects keys needs `userResponseSettings true`, **`responseValues` not empty** (for free digits use `0,1,2,3,4,5,6,7,8,9`; blank fails deploy with "You must specify a value for the ... Response Values parameter") and min/max input length (single key = 1/1, a US number = 10/10). The key pressed is `<PromptName>.dtmfInput`.
 - Keyed-in numbers: only US 10 digits are handled (the flow adds +1). Anything else falls to the retry/goodbye path.
 - **Never play a prompt or End Call after a caller who hung up**: the whole transaction (Contact Request + routing) rolls back ("PlayPrompt ... CallStatus=COMPLETED"). Here every prompt follows a key press the caller just made, so it is safe; if you add a prompt after a long wait, guard it with a Get Records VoiceCall + Decision `CallStatus != COMPLETED`.
@@ -98,4 +98,7 @@ Verified: the flow passes dry-run and deploys Active in the org, the channel swi
 **Not verified on a live call:** the whole call path, the keypad number entry and read-back, the spoken wait time and place in line (**estimatedWaitTime unit assumed to be seconds**), the SSML pacing (the 0.5 s digit pause is a first guess), and the actual push order of callbacks vs calls. Test (step 6) before presenting it as done.
 
 ## Not in this skill (ideas discussed)
-Voicemail on the callback (see skill `afcc-callback-voicemail-setup`), scheduled callbacks (see `afcc-scheduled-callback-scheduler`), reporting, routing the callback to the rep who handled the call (`afcc-callback-routing-design`).
+Callback offers **while the caller waits** with hold music and the original place in line (see `afcc-inqueue-callback-experience`, built after this skill), voicemail on the callback (see skill `afcc-callback-voicemail-setup`), scheduled callbacks (see `afcc-scheduled-callback-scheduler`), reporting, routing the callback to the rep who handled the call (`afcc-callback-routing-design`).
+
+## Changes in 1.1 (Dec 2026)
+Pointers to `afcc-inqueue-callback-experience`; the Callback Type picklist is restricted (`Queued Callback` is the in-queue value); `getQueueStatusAction` for calls already in the queue; the lesson that anything handed to another flow as an input must be text (a DateTime merged directly into text becomes local, minute-only text; use `TEXT()`); an active flow cannot be deleted by metadata.
