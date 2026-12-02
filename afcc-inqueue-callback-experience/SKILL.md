@@ -1,6 +1,6 @@
 ---
 name: afcc-inqueue-callback-experience
-version: 1.0
+version: 1.1
 description: Build the in-queue experience for Salesforce Voice (Agentforce Contact Center, Native Telephony) with a callback offer that keeps the caller's ORIGINAL place in line, at any moment of the wait. A main Omni-Channel flow stamps the time the caller entered, offers a callback at the start, then runs the Set In-Queue Experience node (which calls a second Omni-Channel flow) and Route Work. The in-queue flow loops every few minutes - Get In-Queue Status (position + estimated wait), a spoken callback offer (press 1), hold music (Play Prompt, Media) - and a callback creates a Contact Request routed with Route Work requestedDateTime = the entry time. Explains exactly how to call the second flow, how to pass inputs (flowParametersJson), and how to convert the entry date/time to TEXT and back. Use for in-queue experience flows, mid-call callback offers, hold music loops, Set In-Queue Experience / inQueueFlowAction, Get In-Queue Status / getQueueStatusAction, passing a DateTime into another flow, or Route Work requestedDateTime.
 ---
 
@@ -89,6 +89,21 @@ The entry time is a **DateTime**, an input has to be **text**, so convert it del
 
 So the field must hold the TEXT formula. This was a real mistake in our build (the node had the raw merge in two versions) and it would have broken every callback's entry time.
 
+## TIMEOUT PATH ON EVERY PROMPT AND ON THE HOLD MUSIC (do this on every Play Prompt)
+Every `playPromptAsyncAction` in both flows has its **timeout path enabled** and the **Timeout connector goes to the same node as the normal connector**. Reason: these nodes play something and wait for a response. A caller who hears a message or the hold music presses nothing, so the node ends by **timing out**, and the flow must continue. With the path disabled the node waits up to a day (the old default of `offset 1` `offsetUnit Days`) or the loop does not continue.
+```xml
+<offset>1</offset>
+<offsetUnit>Minutes</offsetUnit>
+<storeOutputAutomatically>true</storeOutputAutomatically>
+<timeoutConnector><targetReference>Loop_Choice</targetReference></timeoutConnector>   <!-- same element as the normal <connector> -->
+<timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
+```
+- **Message and keypad prompts:** 1 minute. A keypad prompt (offer, number choice, number entry, read-back confirmation) that times out lands on the Decision that follows it, which reads an empty `dtmfInput` and takes its **default** branch (for the loop offer: hold music; for the number choice: the number the caller is on).
+- **Hold music (Media):** **2 minutes**. After 2 minutes the timeout fires and the flow passes to Increment Loop, then Get Queue Status and the offer again. If the music file ends sooner, the normal connector does the same. So the 2 minutes is the hold, not a limit on the loop.
+- **End Call:** 5 minutes with the timeout path to the end element (already in the base skill).
+- **Keypad prompts also get the exact Input Value Length** (`inputValueLength` 1 for a single key, 10 for a phone number) next to min/max length, as in the active version in the test org, so the prompt completes when the last digit is pressed. Not tested on a live call whether this makes the response instant.
+- The main flow (`Queued_Callback_IVR_InQueue`) has the same timeout on all 9 of its prompts; the templates of both flows have it. The hold music node written by `render_flows.py` in media mode has it too, and so does the placeholder node.
+
 ## Prerequisites
 Same as `afcc-queued-callback-ivr` (Native Voice working, a voice queue, a Contact Request service channel + callback queue sharing the voice queue's routing configuration, members in both queues, presence status with both channels, API 68 project, always `-o <alias>`, `sf` from PowerShell on Windows). Plus:
 - The restricted picklist `ContactRequest.Callback_Type__c` with the value **`Queued Callback`** (asset: `afcc-scheduled-callback-scheduler/assets/.../Callback_Type__c.field-meta.xml`). Values in our org: `Queued Callback`, `Scheduled Callback` only. Set `stamp_callback_type` false if you do not have it.
@@ -124,6 +139,7 @@ Check the Contact Request's requested time too (the flow `Route_Callback` passes
 | Entry time unreadable in the in-queue flow | Main flow merged the DateTime directly into the JSON text (`12/1/2026, 6:05 PM`, local time, no seconds) | A text formula `TEXT({!queueEntryTime})` for the field; convert back with `DATETIMEVALUE(SUBSTITUTE(SUBSTITUTE(...)))` |
 | Main flow could not reference the in-queue flow | The in-queue flow was not activated | Activate it first; then the main flow |
 | Hold music node: "Enter a valid media label" on every deploy, whatever name | The platform's own media check failed in the CLI deploy (error mentions `VoiceEngagementMediaUsage.IsDefault`); the same flow saved from Flow Builder is fine | Deploy a placeholder as Draft and set the Media node in Flow Builder |
+| Prompts waited (up to a day) or the flow stopped when the caller pressed nothing | The Play Prompt nodes had the timeout path disabled (`offset 1 Days`, `DisableTimeoutPath`) | **Every** Play Prompt: `offset 1 Minutes`, `EnableTimeoutPath`, Timeout connector to the same next node; hold music 2 minutes. Applied to both flows and to the templates |
 | After 2 minutes the hold music did not pass to the next node | The Media node had the timeout path disabled (offset alone does nothing) | Enable the timeout path on the node and connect the Timeout connector to Increment Loop. The template and `hold_music_node.xml.part` have it |
 | Media node written by hand failed | Language and Voice Profile must be empty for a Media prompt | Copy the node Flow Builder saves (`hold_music_node.xml.part`) |
 | A caller who fails the number check would be hung up while holding their place | Copied the start-of-call goodbye | In the in-queue flow a failed confirmation says "you are still in line" and returns to the loop |

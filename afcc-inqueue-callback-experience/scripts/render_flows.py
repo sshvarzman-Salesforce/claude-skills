@@ -60,8 +60,9 @@ def placeholder_node(language, voice):
     x += inp('languageValue', language) + inp('voiceProfileValue', voice) + inp('customizeRetryMessage')
     x += inp('interDigitResponseTimeout', '5.0', 'numberValue') + inp('customizeRetryMedia') + inp('isCustomizedRetryMessageSet', 'false', 'booleanValue')
     x += ('        <isWaitUntilCompleted>true</isWaitUntilCompleted>\n        <nameSegment>playPromptAsyncAction</nameSegment>\n'
-          '        <offset>1</offset>\n        <offsetUnit>Days</offsetUnit>\n        <storeOutputAutomatically>true</storeOutputAutomatically>\n'
-          '        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>\n    </actionCalls>\n')
+          '        <offset>1</offset>\n        <offsetUnit>Minutes</offsetUnit>\n        <storeOutputAutomatically>true</storeOutputAutomatically>\n'
+          '        <timeoutConnector>\n            <targetReference>Increment_Loop</targetReference>\n        </timeoutConnector>\n'
+          '        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>\n    </actionCalls>\n')
     return x
 
 

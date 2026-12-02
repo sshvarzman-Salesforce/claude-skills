@@ -1,6 +1,6 @@
 ---
 name: afcc-queued-callback-ivr
-version: 1.1
+version: 1.2
 description: Build an in-queue callback IVR for Salesforce Voice (Agentforce Contact Center, Native Telephony) that holds the caller's place in line. At the start of the call the caller hears a greeting with the estimated wait time and place in line, then chooses a callback (same number, or a different number that is read back and confirmed) or to stay on the line. A callback becomes a Contact Request in its own queue that shares the voice calls' routing configuration, so callbacks and inbound calls are served in arrival order across both queues. Use when asked to set up queued callbacks, in-queue callbacks, "keep my place in line", callback IVR, Omni-Channel voice flow with Play Prompt / DTMF / Route Work, or to read wait time and queue position to a caller.
 ---
 
@@ -81,7 +81,7 @@ and change the file to `sessionHandlerType` **Flow**, `sessionHandlerFlow` **Que
 A failing flow emails the admin the failing element and all inputs.
 
 ## Gotchas (hard-won)
-- **Hand-made voice actions must match what Flow Builder writes**, or deploy says "can't find the ... action" (it reads like a missing permission, it is not): `playPromptAsyncAction` with `isWaitUntilCompleted true`, `offset 1`, `offsetUnit Days`, `timeoutPathUsage DisableTimeoutPath`, `recordId` as `<stringValue>{!recordId}</stringValue>`. Do not edit the template's action shape; to learn a new shape, add the one element in Flow Builder, retrieve the flow, copy the XML.
+- **Hand-made voice actions must match what Flow Builder writes**, or deploy says "can't find the ... action" (it reads like a missing permission, it is not): `playPromptAsyncAction` with `isWaitUntilCompleted true`, `offset 1`, `offsetUnit Minutes`, **the timeout path ENABLED** (`timeoutPathUsage EnableTimeoutPath` and a `timeoutConnector` to the same element as the normal connector), `recordId` as `<stringValue>{!recordId}</stringValue>`. Do not edit the template's action shape; to learn a new shape, add the one element in Flow Builder, retrieve the flow, copy the XML.
 - `checkAvailabilityForRouting`: `selectedOutputs` = **`GET_ALL`** ("Return all"); `ALL` fails at runtime. Outputs used: `estimatedWaitTime`, `queueSize`, `onlineAgentsCount`. For a call that is **already in the queue** use the separate action `getQueueStatusAction` ("Get In-Queue Status", input `recordId`, outputs `queuePosition` where 1 = next, and `estimatedWaitTime` documented in **seconds**); see `afcc-inqueue-callback-experience`.
 - A Play Prompt that collects keys needs `userResponseSettings true`, **`responseValues` not empty** (for free digits use `0,1,2,3,4,5,6,7,8,9`; blank fails deploy with "You must specify a value for the ... Response Values parameter") and min/max input length (single key = 1/1, a US number = 10/10). The key pressed is `<PromptName>.dtmfInput`.
 - Keyed-in numbers: only US 10 digits are handled (the flow adds +1). Anything else falls to the retry/goodbye path.
@@ -94,11 +94,14 @@ A failing flow emails the admin the failing element and all inputs.
 - Queue deleted/renamed later? The flow stores the queue **Id**: re-render and redeploy the flow if the queue is recreated (a deleted queue makes Route Work fail).
 
 ## Verified vs not verified (Dec 2026)
-Verified: the flow passes dry-run and deploys Active in the org, the channel switches to it by metadata, the template renders back to the deployed flow byte for byte (ignoring line endings), the queue/priority design.
+Verified: the flow passes dry-run and deploys Active in the org, the channel switches to it by metadata, the template (as of 1.1) rendered back to the deployed flow byte for byte (ignoring line endings), the queue/priority design. Since 1.2 the template differs from that deployed flow only by the timeout paths on the prompts (a dry-run of the rendered flow passes; the active flow in the test org still has the older shape).
 **Not verified on a live call:** the whole call path, the keypad number entry and read-back, the spoken wait time and place in line (**estimatedWaitTime unit assumed to be seconds**), the SSML pacing (the 0.5 s digit pause is a first guess), and the actual push order of callbacks vs calls. Test (step 6) before presenting it as done.
 
 ## Not in this skill (ideas discussed)
 Callback offers **while the caller waits** with hold music and the original place in line (see `afcc-inqueue-callback-experience`, built after this skill), voicemail on the callback (see skill `afcc-callback-voicemail-setup`), scheduled callbacks (see `afcc-scheduled-callback-scheduler`), reporting, routing the callback to the rep who handled the call (`afcc-callback-routing-design`).
+
+## Changes in 1.2 (Dec 2026)
+**Every Play Prompt has a timeout path** (offset 1 minute, enabled, the timeout connector goes to the next node): a prompt that waits for a key press ends when nobody presses anything and the flow continues down its default branch; a message that is only played moves on instead of waiting up to a day. `End Call` already had one (5 minutes). Do the same for every prompt you add by hand, and for hold music (see `afcc-inqueue-callback-experience`).
 
 ## Changes in 1.1 (Dec 2026)
 Pointers to `afcc-inqueue-callback-experience`; the Callback Type picklist is restricted (`Queued Callback` is the in-queue value); `getQueueStatusAction` for calls already in the queue; the lesson that anything handed to another flow as an input must be text (a DateTime merged directly into text becomes local, minute-only text; use `TEXT()`); an active flow cannot be deleted by metadata.

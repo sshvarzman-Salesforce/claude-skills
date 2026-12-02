@@ -110,9 +110,12 @@
         <isWaitUntilCompleted>true</isWaitUntilCompleted>
         <nameSegment>playPromptAsyncAction</nameSegment>
         <offset>1</offset>
-        <offsetUnit>Days</offsetUnit>
+        <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>End_Call</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>
     <actionCalls>
         <description>Phase 2 trigger: are any reps online for the live-call queue? Replace or extend this check (hours, wait time) as needed.</description>
@@ -303,9 +306,12 @@
         <isWaitUntilCompleted>true</isWaitUntilCompleted>
         <nameSegment>playPromptAsyncAction</nameSegment>
         <offset>1</offset>
-        <offsetUnit>Days</offsetUnit>
+        <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>Number_Choice</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>
     <actionCalls>
         <name>Confirm_Number_1</name>
@@ -426,9 +432,12 @@
         <isWaitUntilCompleted>true</isWaitUntilCompleted>
         <nameSegment>playPromptAsyncAction</nameSegment>
         <offset>1</offset>
-        <offsetUnit>Days</offsetUnit>
+        <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>Confirm_1_Choice</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>
     <actionCalls>
         <name>Confirm_Number_2</name>
@@ -549,9 +558,12 @@
         <isWaitUntilCompleted>true</isWaitUntilCompleted>
         <nameSegment>playPromptAsyncAction</nameSegment>
         <offset>1</offset>
-        <offsetUnit>Days</offsetUnit>
+        <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>Confirm_2_Choice</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>
     <actionCalls>
         <name>End_Call</name>
@@ -698,9 +710,12 @@
         <isWaitUntilCompleted>true</isWaitUntilCompleted>
         <nameSegment>playPromptAsyncAction</nameSegment>
         <offset>1</offset>
-        <offsetUnit>Days</offsetUnit>
+        <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>Entry_1_Valid</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>
     <actionCalls>
         <name>Enter_Callback_Number_Again</name>
@@ -821,9 +836,12 @@
         <isWaitUntilCompleted>true</isWaitUntilCompleted>
         <nameSegment>playPromptAsyncAction</nameSegment>
         <offset>1</offset>
-        <offsetUnit>Days</offsetUnit>
+        <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>Entry_2_Valid</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>
     <actionCalls>
         <name>No_Callback_Goodbye</name>
@@ -936,9 +954,12 @@
         <isWaitUntilCompleted>true</isWaitUntilCompleted>
         <nameSegment>playPromptAsyncAction</nameSegment>
         <offset>1</offset>
-        <offsetUnit>Days</offsetUnit>
+        <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>End_Call</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>
     <actionCalls>
         <name>Offer_Callback</name>
@@ -1059,9 +1080,12 @@
         <isWaitUntilCompleted>true</isWaitUntilCompleted>
         <nameSegment>playPromptAsyncAction</nameSegment>
         <offset>1</offset>
-        <offsetUnit>Days</offsetUnit>
+        <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>Caller_Choice</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>
     <actionCalls>
         <name>Route_Call_to_Queue</name>
@@ -1434,9 +1458,12 @@
         <isWaitUntilCompleted>true</isWaitUntilCompleted>
         <nameSegment>playPromptAsyncAction</nameSegment>
         <offset>1</offset>
-        <offsetUnit>Days</offsetUnit>
+        <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>Offer_Callback</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
