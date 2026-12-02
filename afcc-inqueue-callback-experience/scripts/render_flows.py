@@ -19,7 +19,6 @@ cfg.json (look the Ids up first, see SKILL.md step 2):
   attempts 3 (1-5)   delay_minutes 15 (0-10080)   preview true (rep clicks to dial; false = auto dial on accept)
   stamp_callback_type      default true  (ContactRequest.Callback_Type__c = "Queued Callback"; the restricted picklist needs that value)
   minimum_wait_seconds     default 10    (the Set In-Queue Experience "minimumWaitTime" input; exact meaning not confirmed)
-  max_loops                default 10    (callback offers in the loop, then the in-queue flow ends and the call just stays in line)
   hold_music_mode          "placeholder" (default) or "media"
   hold_music_media         default "Hold Music"  (the Media Label in the Play Prompt picker; only used in media mode)
   hold_music_minutes       default 2
@@ -105,7 +104,6 @@ def main():
         'PREVIEW': 'true' if c.get('preview', True) else 'false',
         'CALLBACK_TYPE_ASSIGNMENT': STAMP if c.get('stamp_callback_type', True) else '',
         'MINIMUM_WAIT_SECONDS': str(int(c.get('minimum_wait_seconds', 10))),
-        'MAX_LOOPS': '%d.0' % int(c.get('max_loops', 10)),
         'STATUS': status,
     }
     if mode == 'media':

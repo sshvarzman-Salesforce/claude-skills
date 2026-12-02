@@ -855,6 +855,9 @@
         </inputParameters>
         <inputParameters>
             <name>inputValueLength</name>
+            <value>
+                <stringValue>1</stringValue>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>maxInputValueLength</name>
@@ -1146,7 +1149,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Loop_Limit</targetReference>
+            <targetReference>Get_Queue_Status</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -1354,34 +1357,6 @@
                 <targetReference>Choose_Callback_Number</targetReference>
             </connector>
             <label>Callback Requested</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <description>After the maximum number of offers the flow ends; the call stays in the queue.</description>
-        <name>Loop_Limit</name>
-        <label>Loop Limit Reached?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Get_Queue_Status</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Offer Again</defaultConnectorLabel>
-        <rules>
-            <name>Loop_Limit_Yes</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>loopCount</leftValueReference>
-                <operator>GreaterThanOrEqualTo</operator>
-                <rightValue>
-                    <numberValue>{{MAX_LOOPS}}</numberValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <isGoTo>true</isGoTo>
-                <targetReference>END_ELEMENT_1</targetReference>
-            </connector>
-            <label>Stop Offering</label>
         </rules>
     </decisions>
     <decisions>
