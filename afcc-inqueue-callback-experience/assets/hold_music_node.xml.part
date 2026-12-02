@@ -104,5 +104,8 @@
         <offset>{{HOLD_MINUTES}}</offset>
         <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
-        <timeoutPathUsage>DisableTimeoutPath</timeoutPathUsage>
+        <timeoutConnector>
+            <targetReference>Increment_Loop</targetReference>
+        </timeoutConnector>
+        <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
     </actionCalls>

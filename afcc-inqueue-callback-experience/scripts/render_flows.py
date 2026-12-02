@@ -24,7 +24,7 @@ cfg.json (look the Ids up first, see SKILL.md step 2):
   hold_music_minutes       default 2
   status                   default "Draft"  ("Active" deploys active: the in-queue flow must be active BEFORE the main flow can use it)
 
-hold_music_mode "media" writes the Play Prompt node exactly as Flow Builder saves it (Media, no language/voice, offset N minutes).
+hold_music_mode "media" writes the Play Prompt node exactly as Flow Builder saves it (Media, no language/voice, offset N minutes, timeout path ENABLED with the timeout connector to Increment Loop, so the loop continues after N minutes).
 In one org the CLI could NOT deploy any flow with a Media node (the platform's own check failed on VoiceEngagementMediaUsage.IsDefault):
 if you hit "Enter a valid media label" use "placeholder", deploy as Draft, then pick the media in Flow Builder (SKILL.md step 5).
 "placeholder" always renders status Draft (the loop would otherwise spin without any music).

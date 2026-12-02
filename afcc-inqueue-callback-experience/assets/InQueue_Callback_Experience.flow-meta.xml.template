@@ -802,7 +802,7 @@
         <inputParameters>
             <name>promptMessage</name>
             <value>
-                <elementReference>loopOfferText</elementReference>
+                <stringValue>{!loopOfferText}</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -1149,6 +1149,7 @@
             </value>
         </assignmentItems>
         <connector>
+            <isGoTo>true</isGoTo>
             <targetReference>Get_Queue_Status</targetReference>
         </connector>
     </assignments>
