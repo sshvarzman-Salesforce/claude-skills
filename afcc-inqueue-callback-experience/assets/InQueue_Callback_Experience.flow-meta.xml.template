@@ -1460,7 +1460,7 @@
     <formulas>
         <name>loopOfferText</name>
         <dataType>String</dataType>
-        <expression>IF(MOD({!loopCount}, 3) = 0, &quot;Thank you for holding. &quot;, IF(MOD({!loopCount}, 3) = 1, &quot;All of our representatives are still helping other callers. &quot;, &quot;We appreciate your patience. Your call is important to us. &quot;)) &amp; &quot;&lt;break time=\&quot;0.6s\&quot;/&gt;&quot; &amp; {!waitTextLoop} &amp; {!placeTextLoop} &amp; IF({!loopCount} = 0, &quot;Please stay on the line.&quot;, &quot;To receive a callback and keep your place in line, press 1. &lt;break time=\&quot;0.7s\&quot;/&gt; Otherwise, please stay on the line.&quot;)</expression>
+        <expression>IF(MOD({!loopCount}, 3) = 0, &quot;Thank you for holding. &quot;, IF(MOD({!loopCount}, 3) = 1, &quot;All of our representatives are still helping other callers. &quot;, &quot;We appreciate your patience. Your call is important to us. &quot;)) &amp; &quot;&lt;break time=\&quot;0.6s\&quot;/&gt;&quot; &amp; {!waitTextLoop} &amp; {!placeTextLoop} &amp; &quot;To receive a callback and keep your place in line, press 1. &lt;break time=\&quot;0.7s\&quot;/&gt; Otherwise, please stay on the line.&quot;</expression>
     </formulas>
     <formulas>
         <name>number1</name>
