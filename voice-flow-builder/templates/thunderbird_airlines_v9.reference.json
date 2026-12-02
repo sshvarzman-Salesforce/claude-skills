@@ -1,0 +1,1657 @@
+{
+  "entryNode": "Welcome_Message",
+  "config": {
+    "ttsVoice": "aMSt68OGf4xUZAnLpTU8",
+    "defaultLanguage": "en-US",
+    "flowTimeoutSec": 500,
+    "dtmfEnabled": true,
+    "speechEnabled": true,
+    "sttProvider": "speechfoundation",
+    "ttsProvider": "thb-tts",
+    "maxSessionDurationSec": 600,
+    "maxTurns": 40,
+    "voiceConfidence": 50
+  },
+  "resources": [
+    {
+      "name": "bookingReference",
+      "resourceType": "Variable",
+      "dataType": "Number",
+      "isCollection": false
+    },
+    {
+      "name": "bookingFlightRecordId",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "bookingFlightName",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "bookingFlightSource",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "bookingFlightDestination",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "bookingFlyingDate",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "newBookingRecordId",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "newBookingReference",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "newBookingSource",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "newBookingDestination",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "newBookingFlyingDate",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "newOrigin",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "newDestination",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "newTravelDate",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "origin",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "destination",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "travel_date",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "flightNumber",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "reason",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "transfer_type",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "dnis",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "custname",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "custnumber",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "pin",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "recordId",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "caseNumber",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "caseLogged",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "availabilityMessage",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "suggestedAirline",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "flightFound",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "ruleQuestion",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "ruleAnswer",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    },
+    {
+      "name": "ruleTopic",
+      "resourceType": "Variable",
+      "dataType": "Text",
+      "isCollection": false
+    }
+  ],
+  "inputs": [
+    {
+      "name": "custname"
+    },
+    {
+      "name": "custnumber"
+    },
+    {
+      "name": "pin"
+    },
+    {
+      "name": "recordId"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "reason",
+      "label": "Output1"
+    },
+    {
+      "name": "transfer_type",
+      "label": "Output2"
+    },
+    {
+      "name": "dnis",
+      "label": "Output3"
+    },
+    {
+      "name": "pin",
+      "label": "Output4"
+    },
+    {
+      "name": "recordId",
+      "label": "Output5"
+    }
+  ],
+  "nodes": [
+    {
+      "apiName": "Welcome_Message",
+      "type": "play_prompt",
+      "name": "Welcome Message",
+      "isStartNode": true,
+      "nodeTimeoutSec": 20,
+      "prompt": {
+        "type": "message",
+        "text": "Welcome to experience conversational IVR flows. Thanks for calling Thunderbird Airways. "
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "starting"
+        }
+      ]
+    },
+    {
+      "apiName": "starting",
+      "type": "get_caller_intent",
+      "name": "Starting",
+      "nodeTimeoutSec": 30,
+      "responseTimeoutMs": 8000,
+      "pauseTimeoutMs": 3500,
+      "dtmfEnabled": true,
+      "speechEnabled": true,
+      "voiceConfidence": 50,
+      "allowInterruptions": false,
+      "prompt": {
+        "type": "message",
+        "text": " Are you looking to book a new flight, manage an existing booking, speak with an agentforce agent, report an emergency, or ask about airline rules such as pets and baggage?"
+      },
+      "intents": [
+        {
+          "name": "book_flight",
+          "dtmfKey": "1",
+          "phrases": [
+            "book a flight",
+            "new booking",
+            "book a trip",
+            "make a reservation"
+          ]
+        },
+        {
+          "name": "manage_booking",
+          "dtmfKey": "2",
+          "phrases": [
+            "manage my booking",
+            "change my flight",
+            "cancel my flight",
+            "existing booking"
+          ]
+        },
+        {
+          "name": "agent_transfer",
+          "dtmfKey": "3",
+          "phrases": [
+            "agent",
+            "representative",
+            "talk to someone",
+            "speak to an agent",
+            "agentforce"
+          ]
+        },
+        {
+          "name": "emergency",
+          "dtmfKey": "4",
+          "phrases": [
+            "emergency",
+            "urgent",
+            "its an emergency call",
+            "report emergency"
+          ]
+        },
+        {
+          "name": "airline_rules",
+          "dtmfKey": "5",
+          "phrases": [
+            "airline rules",
+            "airline policy",
+            "policies",
+            "rules",
+            "baggage rules",
+            "are pets allowed",
+            "pet policy",
+            "what is allowed",
+            "I have a question about the rules"
+          ]
+        }
+      ],
+      "retryResponse": {
+        "maxRetries": 3,
+        "retries": [
+          {
+            "condition": "not_recognized",
+            "action": "reprompt_sequence"
+          },
+          {
+            "condition": "no_response",
+            "action": "repeat_prompt"
+          }
+        ],
+        "rePrompts": [
+          {
+            "type": "message",
+            "text": "Sorry, I did not recognise what you just said. Can you please repeat"
+          }
+        ]
+      },
+      "transitions": [
+        {
+          "type": "intent",
+          "intent": "book_flight",
+          "target": "collect_trip_details"
+        },
+        {
+          "type": "intent",
+          "intent": "manage_booking",
+          "target": "collect_booking_reference"
+        },
+        {
+          "type": "intent",
+          "intent": "agent_transfer",
+          "target": "transfer_to_agent"
+        },
+        {
+          "type": "system_event",
+          "event": "onMaxRetries",
+          "target": "terminal_escalation"
+        },
+        {
+          "type": "intent",
+          "intent": "airline_rules",
+          "target": "collect_rule_question"
+        },
+        {
+          "type": "intent",
+          "intent": "emergency",
+          "target": "Emergency"
+        }
+      ]
+    },
+    {
+      "apiName": "collect_trip_details",
+      "type": "get_caller_intent",
+      "name": "Collect Trip Details",
+      "nodeTimeoutSec": 30,
+      "description": "multi-slot deterministic: origin:city, destination:city, travel_date:date",
+      "responseTimeoutMs": 8000,
+      "pauseTimeoutMs": 2000,
+      "dtmfEnabled": true,
+      "speechEnabled": true,
+      "voiceConfidence": 50,
+      "allowInterruptions": true,
+      "prompt": {
+        "type": "message",
+        "text": "Sure, I can help you book a flight. What city are you flying from, what city are you flying to, and what date would you like to travel?"
+      },
+      "slots": [
+        {
+          "label": "origin",
+          "type": "Text",
+          "validationPattern": "",
+          "variable": "origin",
+          "required": true,
+          "prompt": {
+            "type": "message",
+            "text": "Which city will you be flying from?"
+          }
+        },
+        {
+          "label": "destination",
+          "type": "Text",
+          "validationPattern": "",
+          "variable": "destination",
+          "required": true,
+          "prompt": {
+            "type": "message",
+            "text": "Which city will you be flying to?"
+          }
+        },
+        {
+          "label": "travel_date",
+          "type": "Text",
+          "validationPattern": "",
+          "variable": "travel_date",
+          "required": true,
+          "prompt": {
+            "type": "message",
+            "text": "What date would you like to travel?"
+          }
+        }
+      ],
+      "verifyResponse": {
+        "prompt": {
+          "type": "message",
+          "text": "I have you flying from {resource.origin} to {resource.destination} on {resource.travel_date}. Can I go ahead with this?"
+        },
+        "responses": [
+          {
+            "response": "Confirmation",
+            "dtmfKey": "1",
+            "phrases": [
+              "yes",
+              "yeah",
+              "correct"
+            ]
+          }
+        ]
+      },
+      "retryResponse": {
+        "maxRetries": 3,
+        "retries": [
+          {
+            "condition": "confirmation_rejected",
+            "action": "reprompt_sequence"
+          }
+        ],
+        "rePrompts": [
+          {
+            "type": "message",
+            "text": "Sorry, didn't get you. Can you tell what city are you flying from, what city are you flying to, and what date would you like to travel? Or say main menu or press 0 to go back to main menu."
+          }
+        ]
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "check_flights"
+        },
+        {
+          "type": "system_event",
+          "event": "onMaxRetries",
+          "target": "terminal_escalation"
+        }
+      ]
+    },
+    {
+      "apiName": "collect_booking_reference",
+      "type": "collect_single_slot",
+      "name": "Collect Booking Reference",
+      "nodeTimeoutSec": 20,
+      "description": "slot entity: platform number",
+      "responseTimeoutMs": 4000,
+      "pauseTimeoutMs": 2000,
+      "dtmfEnabled": true,
+      "speechEnabled": true,
+      "voiceConfidence": 50,
+      "allowInterruptions": false,
+      "prompt": {
+        "type": "message",
+        "text": "Okay, let's pull up your booking. Please say your four digit booking reference, one digit at a time. For example, say one zero two four."
+      },
+      "dtmfConfig": {
+        "minInputLength": 1,
+        "maxInputLength": 4,
+        "allowedDigits": "123456789"
+      },
+      "slots": [
+        {
+          "label": "bookingReference",
+          "type": "Number",
+          "validationPattern": "",
+          "variable": "bookingReference",
+          "required": true,
+          "prompt": {
+            "type": "message",
+            "text": ""
+          }
+        }
+      ],
+      "verifyResponse": {
+        "prompt": {
+          "type": "message",
+          "text": "Is your booking reference {resource.bookingReference} ?"
+        },
+        "responses": [
+          {
+            "response": "Confirmation",
+            "dtmfKey": "1",
+            "phrases": [
+              "yes",
+              "yeah"
+            ]
+          }
+        ]
+      },
+      "retryResponse": {
+        "maxRetries": 2,
+        "retries": [
+          {
+            "condition": "not_recognized",
+            "action": "reprompt_sequence"
+          }
+        ],
+        "rePrompts": [
+          {
+            "type": "message",
+            "text": "Please say the four digits separately. For example, one zero two four."
+          }
+        ]
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "get_booking_record"
+        },
+        {
+          "type": "system_event",
+          "event": "onMaxRetries",
+          "target": "terminal_escalation"
+        }
+      ]
+    },
+    {
+      "apiName": "transfer_to_agent",
+      "type": "play_prompt",
+      "name": "transfer to agent",
+      "nodeTimeoutSec": 20,
+      "prompt": {
+        "type": "message",
+        "text": "Sure, let me transfer this call to our agentforce agent"
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "terminal_agent_transfer"
+        }
+      ]
+    },
+    {
+      "apiName": "terminal_escalation",
+      "type": "terminal",
+      "name": "Terminal Escalation",
+      "nodeTimeoutSec": 20,
+      "description": "{\"exit\": \"escalation\", \"outputs\": {\"reason\": \"escalation\", \"transfer_type\": \"agent\", \"dnis\": \"8005551299\"}}",
+      "flowIntent": "end"
+    },
+    {
+      "apiName": "collect_rule_question",
+      "type": "get_caller_intent",
+      "name": "Collect Rule Question",
+      "nodeTimeoutSec": 30,
+      "description": "free-text slot: the caller question about an airline rule",
+      "responseTimeoutMs": 10000,
+      "pauseTimeoutMs": 2000,
+      "dtmfEnabled": false,
+      "speechEnabled": true,
+      "voiceConfidence": 50,
+      "allowInterruptions": false,
+      "prompt": {
+        "type": "message",
+        "text": "Sure. What would you like to know about our airline rules? For example, pets, baggage, check-in, or refunds."
+      },
+      "slots": [
+        {
+          "label": "ruleQuestion",
+          "type": "Text",
+          "validationPattern": "",
+          "variable": "ruleQuestion",
+          "required": true,
+          "prompt": {
+            "type": "message",
+            "text": "What would you like to know about our airline rules?"
+          }
+        }
+      ],
+      "verifyResponse": {
+        "prompt": {
+          "type": "message",
+          "text": "You are asking: {resource.ruleQuestion}. Is that right?"
+        },
+        "responses": [
+          {
+            "response": "Confirmation",
+            "dtmfKey": "1",
+            "phrases": [
+              "yes",
+              "yeah",
+              "yep",
+              "yes please",
+              "correct",
+              "right",
+              "that is right"
+            ]
+          }
+        ]
+      },
+      "retryResponse": {
+        "maxRetries": 3,
+        "retries": [
+          {
+            "condition": "confirmation_rejected",
+            "action": "reprompt_sequence"
+          }
+        ],
+        "rePrompts": [
+          {
+            "type": "message",
+            "text": "Sorry, I did not catch that. What would you like to know about our airline rules?"
+          }
+        ]
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "lookup_rule"
+        },
+        {
+          "type": "system_event",
+          "event": "onMaxRetries",
+          "target": "terminal_escalation"
+        }
+      ]
+    },
+    {
+      "apiName": "Emergency",
+      "type": "play_prompt",
+      "name": "Emergency",
+      "nodeTimeoutSec": 20,
+      "prompt": {
+        "type": "message",
+        "text": "I have recorded your request to be an urgent issue, let me transfer you to a human agent to get a resolution quickly."
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "Terminal_Emergency"
+        }
+      ]
+    },
+    {
+      "apiName": "check_flights",
+      "type": "crm_action",
+      "name": "Check Flights (Apex)",
+      "nodeTimeoutSec": 20,
+      "description": "Apex action FlightAvailabilityCheck: looks up airlines operating a direct route for the origin and destination, and returns a spoken suggestion.",
+      "fillerPrompt": {
+        "type": "message",
+        "text": "Let me check what is available for that route."
+      },
+      "tools": [
+        {
+          "name": "FlightAvailabilityCheck",
+          "actionType": "custom",
+          "customActionType": "apex",
+          "fillerPhrase": "Still checking flights.",
+          "inputMap": {
+            "origin": "resource.origin",
+            "destination": "resource.destination",
+            "travelDate": "resource.travel_date"
+          },
+          "outputMap": {
+            "resource.availabilityMessage": "response.spokenMessage",
+            "resource.suggestedAirline": "response.airlineName",
+            "resource.flightFound": "response.flightFound"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "availability__announce"
+        }
+      ]
+    },
+    {
+      "apiName": "get_booking_record",
+      "type": "play_prompt",
+      "name": "Get Booking Record",
+      "nodeTimeoutSec": 20,
+      "description": "PLACEHOLDER tool (numeric booking lookup): getRecords flight__c where booking_reference_number__c={resource.bookingReference} -> bookingFlightRecordId, bookingFlightName, bookingFlightSource, bookingFlightDestination, bookingFlyingDate. Found -> booking_record_found; fallback and onToolError -> get_generated_booking_record",
+      "prompt": {
+        "type": "message",
+        "text": "Thank you. I'm looking up booking {resource.bookingReference} now."
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "Get_flight"
+        }
+      ]
+    },
+    {
+      "apiName": "terminal_agent_transfer",
+      "type": "terminal",
+      "name": "Terminal Agent Transfer",
+      "nodeTimeoutSec": 20,
+      "description": "{\"exit\": \"transfer_agent\", \"outputs\": {\"reason\": \"transfer_agent\", \"transfer_type\": \"agent\", \"dnis\": \"8005551200\"}}",
+      "flowIntent": "transfer_agent"
+    },
+    {
+      "apiName": "lookup_rule",
+      "type": "crm_action",
+      "name": "Look Up Airline Rule (Apex)",
+      "nodeTimeoutSec": 20,
+      "description": "Apex action AirlinePolicyLookup: matches the caller question to an airline rule and returns it as a sentence to read back.",
+      "fillerPrompt": {
+        "type": "message",
+        "text": "Let me look that up for you."
+      },
+      "tools": [
+        {
+          "name": "AirlinePolicyLookup",
+          "actionType": "custom",
+          "customActionType": "apex",
+          "fillerPhrase": "Still looking.",
+          "inputMap": {
+            "question": "resource.ruleQuestion"
+          },
+          "outputMap": {
+            "resource.ruleAnswer": "response.spokenMessage",
+            "resource.ruleTopic": "response.topic"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "rule__announce"
+        }
+      ]
+    },
+    {
+      "apiName": "Terminal_Emergency",
+      "type": "terminal",
+      "name": "Terminal_Emergency",
+      "nodeTimeoutSec": 20,
+      "flowIntent": "emergency"
+    },
+    {
+      "apiName": "availability__announce",
+      "type": "play_prompt",
+      "name": "Availability Announcement",
+      "nodeTimeoutSec": 20,
+      "prompt": {
+        "type": "message",
+        "text": "{resource.availabilityMessage} I will go ahead and create your booking now."
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "create_new_booking"
+        }
+      ]
+    },
+    {
+      "apiName": "Get_flight",
+      "type": "crm_action",
+      "name": "Get flight",
+      "nodeTimeoutSec": 20,
+      "fillerPrompt": {
+        "type": "message",
+        "text": "hi!"
+      },
+      "tools": [
+        {
+          "name": "getRecords",
+          "fillerPhrase": "Still working on it.",
+          "inputMap": {
+            "objectApiName": "flight__c",
+            "fieldNames": [
+              "destination__c",
+              "Name",
+              "flying_date__c",
+              "source__c"
+            ],
+            "filterCriteria": "[{\"fieldName\":\"booking_reference_number__c\",\"operator\":\"EQ\",\"value\":\"{resource.bookingReference}\"}]",
+            "recordLimit": 1
+          },
+          "outputMap": {
+            "resource.bookingFlightDestination": "response.records[0].destination__c",
+            "resource.bookingFlightName": "response.records[0].Name",
+            "resource.bookingFlyingDate": "response.records[0].flying_date__c",
+            "resource.bookingFlightSource": "response.records[0].source__c",
+            "resource.recordId": "response.records[0].id"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "booking_record_found"
+        }
+      ]
+    },
+    {
+      "apiName": "rule__announce",
+      "type": "play_prompt",
+      "name": "Rule Announcement",
+      "nodeTimeoutSec": 20,
+      "prompt": {
+        "type": "message",
+        "text": "{resource.ruleAnswer}"
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "rules_followup"
+        }
+      ]
+    },
+    {
+      "apiName": "create_new_booking",
+      "type": "play_prompt",
+      "name": "Create New Booking",
+      "nodeTimeoutSec": 20,
+      "description": "PLACEHOLDER tool: createRecord on flight__c (source__c={resource.origin}, destination__c={resource.destination}, flying_date__c={resource.travel_date}) -> newBookingRecordId. onToolError -> terminal_escalation",
+      "prompt": {
+        "type": "message",
+        "text": "Creating your flight from {resource.origin} to {resource.destination} on {resource.travel_date} now."
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "DB_Action"
+        }
+      ]
+    },
+    {
+      "apiName": "booking_record_found",
+      "type": "play_prompt",
+      "name": "Booking Record Found",
+      "nodeTimeoutSec": 20,
+      "prompt": {
+        "type": "message",
+        "text": "Great, I found flight {resource.bookingFlightName} from {resource.bookingFlightSource} to {resource.bookingFlightDestination}, flying on {resource.bookingFlyingDate}."
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "manage_menu"
+        }
+      ]
+    },
+    {
+      "apiName": "rules_followup",
+      "type": "get_caller_intent",
+      "name": "Rules Follow-up",
+      "nodeTimeoutSec": 30,
+      "responseTimeoutMs": 8000,
+      "pauseTimeoutMs": 3500,
+      "dtmfEnabled": true,
+      "speechEnabled": true,
+      "voiceConfidence": 50,
+      "allowInterruptions": false,
+      "prompt": {
+        "type": "message",
+        "text": "Would you like to ask about another rule, go back to the main menu, or end the call?"
+      },
+      "intents": [
+        {
+          "name": "another_rule",
+          "dtmfKey": "1",
+          "phrases": [
+            "another rule",
+            "another question",
+            "yes",
+            "one more",
+            "ask another"
+          ]
+        },
+        {
+          "name": "main_menu",
+          "dtmfKey": "2",
+          "phrases": [
+            "main menu",
+            "menu",
+            "go back",
+            "book a flight"
+          ]
+        },
+        {
+          "name": "end_call",
+          "dtmfKey": "3",
+          "phrases": [
+            "end call",
+            "no",
+            "that is all",
+            "nothing else",
+            "goodbye",
+            "no thanks"
+          ]
+        }
+      ],
+      "retryResponse": {
+        "maxRetries": 2,
+        "retries": [
+          {
+            "condition": "not_recognized",
+            "action": "reprompt_sequence"
+          }
+        ],
+        "rePrompts": [
+          {
+            "type": "message",
+            "text": "You can say another rule, main menu, or end call. Or press 1, 2, or 3."
+          }
+        ]
+      },
+      "transitions": [
+        {
+          "type": "intent",
+          "intent": "another_rule",
+          "target": "collect_rule_question"
+        },
+        {
+          "type": "intent",
+          "intent": "main_menu",
+          "target": "starting"
+        },
+        {
+          "type": "intent",
+          "intent": "end_call",
+          "target": "terminal_rules_done"
+        },
+        {
+          "type": "system_event",
+          "event": "onMaxRetries",
+          "target": "terminal_rules_done"
+        }
+      ]
+    },
+    {
+      "apiName": "DB_Action",
+      "type": "crm_action",
+      "name": "DB Action",
+      "nodeTimeoutSec": 20,
+      "tools": [
+        {
+          "name": "createRecord",
+          "fillerPhrase": "Still working on it.",
+          "inputMap": {
+            "objectApiName": "flight__c",
+            "recordData": {
+              "source__c": "resource.origin",
+              "destination__c": "resource.destination",
+              "flying_date__c": "resource.travel_date"
+            }
+          },
+          "outputMap": {
+            "resource.recordId": "response.recordData.id"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "Get_DB_Action_1"
+        }
+      ]
+    },
+    {
+      "apiName": "manage_menu",
+      "type": "get_caller_intent",
+      "name": "Manage Menu",
+      "nodeTimeoutSec": 30,
+      "responseTimeoutMs": 8000,
+      "pauseTimeoutMs": 2000,
+      "dtmfEnabled": true,
+      "speechEnabled": true,
+      "voiceConfidence": 50,
+      "allowInterruptions": true,
+      "prompt": {
+        "type": "message",
+        "text": "Would you like to change this flight, cancel your booking, or speak with an agent?"
+      },
+      "intents": [
+        {
+          "name": "change_flight",
+          "dtmfKey": "1",
+          "phrases": [
+            "change my flight",
+            "change booking",
+            "reschedule"
+          ]
+        },
+        {
+          "name": "cancel_booking",
+          "dtmfKey": "2",
+          "phrases": [
+            "cancel my booking",
+            "cancel my flight",
+            "cancel reservation"
+          ]
+        },
+        {
+          "name": "agent_transfer",
+          "dtmfKey": "0",
+          "phrases": [
+            "agent",
+            "representative",
+            "talk to someone"
+          ]
+        }
+      ],
+      "retryResponse": {
+        "maxRetries": 2,
+        "retries": [
+          {
+            "condition": "not_recognized",
+            "action": "reprompt_sequence"
+          }
+        ],
+        "rePrompts": [
+          {
+            "type": "message",
+            "text": "You can say change flight, cancel booking, or agent. Or press 1 to change, 2 to cancel, or 3 for an agent."
+          }
+        ]
+      },
+      "transitions": [
+        {
+          "type": "intent",
+          "intent": "change_flight",
+          "target": "collect_changed_flight_details"
+        },
+        {
+          "type": "intent",
+          "intent": "cancel_booking",
+          "target": "log_cancellation"
+        },
+        {
+          "type": "intent",
+          "intent": "agent_transfer",
+          "target": "terminal_agent_transfer"
+        },
+        {
+          "type": "system_event",
+          "event": "onMaxRetries",
+          "target": "terminal_escalation"
+        }
+      ]
+    },
+    {
+      "apiName": "terminal_rules_done",
+      "type": "terminal",
+      "name": "Terminal Rules Answered",
+      "nodeTimeoutSec": 20,
+      "description": "{\"exit\":\"rules_answered\",\"outputs\":{\"reason\":\"rules_answered\"}}",
+      "flowIntent": "rules_answered"
+    },
+    {
+      "apiName": "Get_DB_Action_1",
+      "type": "crm_action",
+      "name": "Get DB Action 1",
+      "nodeTimeoutSec": 20,
+      "fillerPrompt": {
+        "type": "message",
+        "text": "hi!"
+      },
+      "tools": [
+        {
+          "name": "getRecords",
+          "fillerPhrase": "Still working on it.",
+          "inputMap": {
+            "objectApiName": "flight__c",
+            "fieldNames": [
+              "booking_reference_number__c"
+            ],
+            "filterCriteria": "[{\"fieldName\":\"Id\",\"operator\":\"EQ\",\"value\":\"{resource.recordId}\"}]",
+            "recordLimit": 1
+          },
+          "outputMap": {
+            "resource.bookingReference": "response.records[0].booking_reference_number__c"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "get_new_booking"
+        }
+      ]
+    },
+    {
+      "apiName": "collect_changed_flight_details",
+      "type": "get_caller_intent",
+      "name": "Collect Changed Flight Details",
+      "nodeTimeoutSec": 30,
+      "description": "multi-slot deterministic: newOrigin:city, newDestination:city, newTravelDate:date",
+      "defaultLanguage": "en-US",
+      "ttsVoice": "InRyolULHTXjegISsXuJ",
+      "responseTimeoutMs": 8000,
+      "pauseTimeoutMs": 2000,
+      "dtmfEnabled": true,
+      "speechEnabled": true,
+      "voiceConfidence": 50,
+      "allowInterruptions": false,
+      "prompt": {
+        "type": "message",
+        "text": "What city would you like to fly from, what city would you like to fly to, and what is your new travel date?"
+      },
+      "slots": [
+        {
+          "label": "newOrigin",
+          "type": "Text",
+          "validationPattern": "",
+          "variable": "newOrigin",
+          "required": true,
+          "prompt": {
+            "type": "message",
+            "text": "What is your new departure city?"
+          }
+        },
+        {
+          "label": "newDestination",
+          "type": "Text",
+          "validationPattern": "",
+          "variable": "newDestination",
+          "required": true,
+          "prompt": {
+            "type": "message",
+            "text": "What is your new destination city?"
+          }
+        },
+        {
+          "label": "newTravelDate",
+          "type": "Text",
+          "validationPattern": "",
+          "variable": "newTravelDate",
+          "required": true,
+          "prompt": {
+            "type": "message",
+            "text": "What is your new travel date?"
+          }
+        }
+      ],
+      "verifyResponse": {
+        "prompt": {
+          "type": "message",
+          "text": "I will change flight {resource.bookingFlightName} to travel from {resource.newOrigin} to {resource.newDestination} on {resource.newTravelDate}. Can I go ahead with this?"
+        },
+        "responses": [
+          {
+            "response": "Confirmation",
+            "dtmfKey": "1",
+            "phrases": [
+              "yes",
+              "yeah",
+              "correct"
+            ]
+          }
+        ]
+      },
+      "retryResponse": {
+        "maxRetries": 3,
+        "retries": [
+          {
+            "condition": "confirmation_rejected",
+            "action": "reprompt_sequence"
+          }
+        ],
+        "rePrompts": [
+          {
+            "type": "message",
+            "text": "Sorry didn't get you. Please tel what city would you like to fly from, what city would you like to fly to, and what is your new travel date? Or you can say main menu or press 0 to go back to the main menu"
+          }
+        ]
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "update_booking_record"
+        },
+        {
+          "type": "system_event",
+          "event": "onMaxRetries",
+          "target": "terminal_escalation"
+        }
+      ]
+    },
+    {
+      "apiName": "log_cancellation",
+      "type": "crm_action",
+      "name": "Log Cancellation (Apex)",
+      "nodeTimeoutSec": 20,
+      "description": "Apex action ScootCancellationRequest: creates a Case with the booking details and returns the case number.",
+      "fillerPrompt": {
+        "type": "message",
+        "text": "One moment while I log your cancellation request."
+      },
+      "tools": [
+        {
+          "name": "ScootCancellationRequest",
+          "actionType": "custom",
+          "customActionType": "apex",
+          "fillerPhrase": "Still working on it.",
+          "inputMap": {
+            "bookingReference": "resource.bookingReference",
+            "flightName": "resource.bookingFlightName",
+            "source": "resource.bookingFlightSource",
+            "destination": "resource.bookingFlightDestination",
+            "flyingDate": "resource.bookingFlyingDate"
+          },
+          "outputMap": {
+            "resource.caseNumber": "response.caseNumber",
+            "resource.caseLogged": "response.isSuccess"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "Play_Prompt"
+        }
+      ]
+    },
+    {
+      "apiName": "get_new_booking",
+      "type": "play_prompt",
+      "name": "Get New Booking",
+      "nodeTimeoutSec": 20,
+      "description": "PLACEHOLDER tool: getRecords flight__c by Id={resource.newBookingRecordId} -> newBookingReference, newBookingSource, newBookingDestination, newBookingFlyingDate. onToolError -> terminal_escalation",
+      "prompt": {
+        "type": "message",
+        "text": "Your flight was created. I'm retrieving your booking reference now."
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "new_booking_created__announce"
+        }
+      ]
+    },
+    {
+      "apiName": "update_booking_record",
+      "type": "play_prompt",
+      "name": "Update Booking Record",
+      "nodeTimeoutSec": 20,
+      "description": "PLACEHOLDER tool: updateRecord flight__c Id={resource.bookingFlightRecordId} (source__c={resource.newOrigin}, destination__c={resource.newDestination}, flying_date__c={resource.newTravelDate}). onToolError -> terminal_escalation",
+      "prompt": {
+        "type": "message",
+        "text": "Updating flight {resource.bookingFlightName} now."
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "update_flight"
+        }
+      ]
+    },
+    {
+      "apiName": "Play_Prompt",
+      "type": "play_prompt",
+      "name": "Play Prompt",
+      "nodeTimeoutSec": 20,
+      "prompt": {
+        "type": "message",
+        "text": "I have logged your cancellation request. Your case number is {resource.caseNumber}. I am now transferring you to a human representative who will complete the cancellation."
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "terminal_cancel_booking"
+        }
+      ]
+    },
+    {
+      "apiName": "new_booking_created__announce",
+      "type": "play_prompt",
+      "name": "New Booking Created Announcement",
+      "nodeTimeoutSec": 20,
+      "prompt": {
+        "type": "message",
+        "text": "Your flight is confirmed from {resource.origin}  to  {resource.destination} on {resource.travel_date} with booking reference {resource.bookingReference}. "
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "Final_confirmation"
+        }
+      ]
+    },
+    {
+      "apiName": "update_flight",
+      "type": "crm_action",
+      "name": "update flight",
+      "nodeTimeoutSec": 20,
+      "fillerPrompt": {
+        "type": "message",
+        "text": "hi!"
+      },
+      "tools": [
+        {
+          "name": "updateRecord",
+          "inputMap": {
+            "recordId": "resource.recordId",
+            "objectApiName": "flight__c",
+            "recordData": {
+              "source__c": "resource.newOrigin",
+              "destination__c": "resource.newDestination",
+              "flying_date__c": "resource.newTravelDate"
+            }
+          },
+          "outputMap": {
+            "resource.bookingFlightSource": "response.recordData.source__c",
+            "resource.bookingFlyingDate": "response.recordData.flying_date__c",
+            "resource.bookingFlightDestination": "response.recordData.destination__c"
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "booking_record_updated__announce"
+        }
+      ]
+    },
+    {
+      "apiName": "terminal_cancel_booking",
+      "type": "terminal",
+      "name": "Terminal Cancel Booking",
+      "nodeTimeoutSec": 20,
+      "description": "{\"exit\": \"transfer_cancel_booking\", \"outputs\": {\"reason\": \"transfer_cancel_booking\", \"transfer_type\": \"agent\", \"dnis\": \"8005551202\"}}",
+      "flowIntent": "transfer_cancel_booking"
+    },
+    {
+      "apiName": "Final_confirmation",
+      "type": "get_caller_intent",
+      "name": "Final_confirmation",
+      "nodeTimeoutSec": 59,
+      "responseTimeoutMs": 8000,
+      "pauseTimeoutMs": 4000,
+      "dtmfEnabled": true,
+      "speechEnabled": true,
+      "voiceConfidence": 50,
+      "allowInterruptions": false,
+      "prompt": {
+        "type": "message",
+        "text": "Is there anything more you want me to do? Say go to main menu or end the call"
+      },
+      "intents": [
+        {
+          "name": "main_menu",
+          "dtmfKey": "1",
+          "phrases": [
+            "main menu",
+            "go back"
+          ]
+        },
+        {
+          "name": "end_call",
+          "dtmfKey": "2",
+          "phrases": [
+            "end call"
+          ]
+        }
+      ],
+      "retryResponse": {
+        "maxRetries": 3,
+        "retries": [
+          {
+            "condition": "no_response",
+            "action": "repeat_prompt"
+          },
+          {
+            "condition": "not_recognized",
+            "action": "repeat_prompt"
+          }
+        ],
+        "rePrompts": []
+      },
+      "transitions": [
+        {
+          "type": "intent",
+          "intent": "main_menu",
+          "target": "starting"
+        },
+        {
+          "type": "intent",
+          "intent": "end_call",
+          "target": "booking_record_updated"
+        }
+      ]
+    },
+    {
+      "apiName": "booking_record_updated__announce",
+      "type": "play_prompt",
+      "name": "Booking Record Updated Announcement",
+      "nodeTimeoutSec": 20,
+      "prompt": {
+        "type": "message",
+        "text": "Your flight {resource.bookingFlightName} is updated. You are now flying from   {resource.newOrigin}  to  {resource.newDestination} on {resource.newTravelDate} ."
+      },
+      "transitions": [
+        {
+          "type": "system_event",
+          "event": "success",
+          "target": "Final_confirmation"
+        }
+      ]
+    },
+    {
+      "apiName": "booking_record_updated",
+      "type": "terminal",
+      "name": "Booking Record Updated",
+      "nodeTimeoutSec": 20,
+      "description": "{\"exit\": \"booking_updated\", \"outputs\": {\"reason\": \"booking_updated\"}}"
+    }
+  ],
+  "globalIntents": [
+    {
+      "name": "go",
+      "phrases": [
+        "go",
+        "back",
+        "main menu",
+        "menu",
+        "go back to main menu",
+        "go back"
+      ],
+      "dtmfKey": "0"
+    },
+    {
+      "name": "Urgent",
+      "phrases": [
+        "urgency",
+        "emergency",
+        "talk to human rep"
+      ],
+      "dtmfKey": "1"
+    }
+  ],
+  "globalTransitions": [
+    {
+      "type": "intent",
+      "intent": "go",
+      "target": "starting"
+    },
+    {
+      "type": "intent",
+      "intent": "Urgent",
+      "target": "Emergency"
+    }
+  ],
+  "metadata": {
+    "_ui": {
+      "start": {
+        "x": 260,
+        "y": 420
+      },
+      "Welcome_Message": {
+        "x": 60,
+        "y": 148
+      },
+      "starting": {
+        "x": 460,
+        "y": 0
+      },
+      "collect_trip_details": {
+        "x": 900,
+        "y": -280
+      },
+      "collect_booking_reference": {
+        "x": 900,
+        "y": -20
+      },
+      "transfer_to_agent": {
+        "x": 900,
+        "y": 280
+      },
+      "terminal_escalation": {
+        "x": 4880,
+        "y": 860
+      },
+      "collect_rule_question": {
+        "x": 900,
+        "y": 500
+      },
+      "Emergency": {
+        "x": 900,
+        "y": 860
+      },
+      "check_flights": {
+        "x": 1560,
+        "y": -320
+      },
+      "get_booking_record": {
+        "x": 1540,
+        "y": -80
+      },
+      "terminal_agent_transfer": {
+        "x": 4880,
+        "y": 1020
+      },
+      "lookup_rule": {
+        "x": 1480,
+        "y": 520
+      },
+      "Terminal_Emergency": {
+        "x": 1340,
+        "y": 880
+      },
+      "availability__announce": {
+        "x": 2140,
+        "y": -340
+      },
+      "Get_flight": {
+        "x": 2140,
+        "y": -60
+      },
+      "rule__announce": {
+        "x": 2100,
+        "y": 540
+      },
+      "create_new_booking": {
+        "x": 2680,
+        "y": -360
+      },
+      "booking_record_found": {
+        "x": 3180,
+        "y": -60
+      },
+      "rules_followup": {
+        "x": 2700,
+        "y": 60
+      },
+      "DB_Action": {
+        "x": 3100,
+        "y": -360
+      },
+      "manage_menu": {
+        "x": 3760,
+        "y": -140
+      },
+      "terminal_rules_done": {
+        "x": 3240,
+        "y": 200
+      },
+      "Get_DB_Action_1": {
+        "x": 3520,
+        "y": -360
+      },
+      "collect_changed_flight_details": {
+        "x": 4300,
+        "y": -180
+      },
+      "log_cancellation": {
+        "x": 4300,
+        "y": 220
+      },
+      "get_new_booking": {
+        "x": 4200,
+        "y": -540
+      },
+      "update_booking_record": {
+        "x": 4740,
+        "y": -220
+      },
+      "Play_Prompt": {
+        "x": 5060,
+        "y": 140
+      },
+      "new_booking_created__announce": {
+        "x": 4720,
+        "y": -560
+      },
+      "update_flight": {
+        "x": 5180,
+        "y": -220
+      },
+      "terminal_cancel_booking": {
+        "x": 5540,
+        "y": 180
+      },
+      "Final_confirmation": {
+        "x": 6160,
+        "y": 100
+      },
+      "booking_record_updated__announce": {
+        "x": 5600,
+        "y": -360
+      },
+      "booking_record_updated": {
+        "x": 5540,
+        "y": 280
+      }
+    }
+  },
+  "flowId": "1quSM00000009mT",
+  "flowVersion": "9"
+}
