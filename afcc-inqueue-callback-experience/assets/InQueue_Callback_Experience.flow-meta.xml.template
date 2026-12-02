@@ -1193,7 +1193,7 @@
         </connector>
     </assignments>
     <assignments>
-        <description>The entry time of the ORIGINAL call comes in as an input (text); if it is missing the flow start time is used.</description>
+        <description>Starts the loop. queueEntryTime comes in as an input (text). The FIRST pass plays the hold music, because the caller has just heard the callback offer in the main flow; the offer comes after the first hold.</description>
         <name>Init_Loop</name>
         <label>Init Loop</label>
         <locationX>0</locationX>
@@ -1213,7 +1213,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Queue_Status</targetReference>
+            <targetReference>Play_Hold_Music</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -1480,7 +1480,7 @@
     <formulas>
         <name>waitTextLoop</name>
         <dataType>String</dataType>
-        <expression>IF(OR(ISBLANK({!Get_Queue_Status.estimatedWaitTime}), {!Get_Queue_Status.estimatedWaitTime} &lt;= 0), &quot;&quot;, IF({!Get_Queue_Status.estimatedWaitTime} &lt; 60, &quot; The estimated wait time is less than a minute. &lt;break time=\&quot;0.7s\&quot;/&gt;&quot;, IF(ROUND({!Get_Queue_Status.estimatedWaitTime} / 60, 0) = 1, &quot; The estimated wait time is about 1 minute. &lt;break time=\&quot;0.7s\&quot;/&gt;&quot;, &quot; The estimated wait time is about &quot; &amp; TEXT(ROUND({!Get_Queue_Status.estimatedWaitTime} / 60, 0)) &amp; &quot; minutes. &lt;break time=\&quot;0.7s\&quot;/&gt;&quot;)))</expression>
+        <expression>IF(ISBLANK({!Get_Queue_Status.estimatedWaitTime}), &quot;&quot;, IF({!Get_Queue_Status.estimatedWaitTime} &lt; 60, &quot; The estimated wait time is less than a minute. &lt;break time=\&quot;0.7s\&quot;/&gt;&quot;, IF(ROUND({!Get_Queue_Status.estimatedWaitTime} / 60, 0) = 1, &quot; The estimated wait time is about 1 minute. &lt;break time=\&quot;0.7s\&quot;/&gt;&quot;, &quot; The estimated wait time is about &quot; &amp; TEXT(ROUND({!Get_Queue_Status.estimatedWaitTime} / 60, 0)) &amp; &quot; minutes. &lt;break time=\&quot;0.7s\&quot;/&gt;&quot;)))</expression>
     </formulas>
     <interviewLabel>{{IN_QUEUE_FLOW_LABEL}} {!$Flow.CurrentDateTime}</interviewLabel>
     <label>{{IN_QUEUE_FLOW_LABEL}}</label>
