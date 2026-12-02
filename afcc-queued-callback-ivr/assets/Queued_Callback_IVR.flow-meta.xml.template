@@ -286,6 +286,9 @@
         </inputParameters>
         <inputParameters>
             <name>inputValueLength</name>
+            <value>
+                <stringValue>1</stringValue>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>maxInputValueLength</name>
@@ -741,6 +744,9 @@
         </inputParameters>
         <inputParameters>
             <name>inputValueLength</name>
+            <value>
+                <stringValue>1</stringValue>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>maxInputValueLength</name>

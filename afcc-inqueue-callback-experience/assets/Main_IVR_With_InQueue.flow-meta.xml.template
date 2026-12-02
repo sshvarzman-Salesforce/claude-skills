@@ -113,6 +113,7 @@
         <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
         <timeoutConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>End_Call</targetReference>
         </timeoutConnector>
         <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
@@ -260,6 +261,9 @@
         </inputParameters>
         <inputParameters>
             <name>inputValueLength</name>
+            <value>
+                <stringValue>1</stringValue>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>maxInputValueLength</name>
@@ -957,6 +961,7 @@
         <offsetUnit>Minutes</offsetUnit>
         <storeOutputAutomatically>true</storeOutputAutomatically>
         <timeoutConnector>
+            <isGoTo>true</isGoTo>
             <targetReference>End_Call</targetReference>
         </timeoutConnector>
         <timeoutPathUsage>EnableTimeoutPath</timeoutPathUsage>
@@ -1034,6 +1039,9 @@
         </inputParameters>
         <inputParameters>
             <name>inputValueLength</name>
+            <value>
+                <stringValue>1</stringValue>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>maxInputValueLength</name>
@@ -1368,7 +1376,7 @@
         <inputParameters>
             <name>promptMessage</name>
             <value>
-                <elementReference>greetingText</elementReference>
+                <stringValue>{!greetingText}</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
@@ -1481,6 +1489,7 @@
             </value>
         </assignmentItems>
         <connector>
+            <isGoTo>true</isGoTo>
             <targetReference>Create_Callback_Request</targetReference>
         </connector>
     </assignments>

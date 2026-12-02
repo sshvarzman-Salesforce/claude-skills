@@ -1,6 +1,6 @@
 ---
 name: afcc-queued-callback-ivr
-version: 1.2
+version: 1.3
 description: Build an in-queue callback IVR for Salesforce Voice (Agentforce Contact Center, Native Telephony) that holds the caller's place in line. At the start of the call the caller hears a greeting with the estimated wait time and place in line, then chooses a callback (same number, or a different number that is read back and confirmed) or to stay on the line. A callback becomes a Contact Request in its own queue that shares the voice calls' routing configuration, so callbacks and inbound calls are served in arrival order across both queues. Use when asked to set up queued callbacks, in-queue callbacks, "keep my place in line", callback IVR, Omni-Channel voice flow with Play Prompt / DTMF / Route Work, or to read wait time and queue position to a caller.
 ---
 
@@ -99,6 +99,9 @@ Verified: the flow passes dry-run and deploys Active in the org, the channel swi
 
 ## Not in this skill (ideas discussed)
 Callback offers **while the caller waits** with hold music and the original place in line (see `afcc-inqueue-callback-experience`, built after this skill), voicemail on the callback (see skill `afcc-callback-voicemail-setup`), scheduled callbacks (see `afcc-scheduled-callback-scheduler`), reporting, routing the callback to the rep who handled the call (`afcc-callback-routing-design`).
+
+## Changes in 1.3 (Dec 2026)
+The callback offer and the number choice prompts carry **Input Value Length 1** (`inputValueLength` 1, with min and max 1) as in the active flow in the test org, so one key press completes the prompt. Not tested on a live call whether it makes the response instant.
 
 ## Changes in 1.2 (Dec 2026)
 **Every Play Prompt has a timeout path** (offset 1 minute, enabled, the timeout connector goes to the next node): a prompt that waits for a key press ends when nobody presses anything and the flow continues down its default branch; a message that is only played moves on instead of waiting up to a day. `End Call` already had one (5 minutes). Do the same for every prompt you add by hand, and for hold music (see `afcc-inqueue-callback-experience`).
