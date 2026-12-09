@@ -165,7 +165,8 @@ config:
 
 - **There is no `always` value.** A script with no `file_upload` block behaves as `auto`; set it explicitly so the intent is visible and reviewable.
 - **The mode does not change what the model says.** Verified 2026-12-09 on `Gallagher_ASA_Chat` (GallagherOrg): with only `mode: "auto"`, the agent answered "I can't accept uploads here" to "Can I upload a photo?". After one added sentence in `system.instructions`, it answered "Yes, you can upload a photo ... please go ahead and attach the file": *"Customers can attach photos and documents in this chat. Never tell a customer that uploads are not supported: if they want to send a file, invite them to attach it, and when one arrives, thank them and keep helping."* Add the sentence together with the mode; do not promise that the agent can read the file's contents.
-- **Not verified:** a real file arriving in a live Enhanced Chat v2 chat, and what the agent can do with it. The CLI preview cannot attach files. The Embedded Service Deployment / messaging channel has its own attachment settings in Setup that this block does not change; if the paperclip is missing in the chat, look there.
+- **Real upload test (2026-12-09, Playwright on the Help Center chat):** the platform accepts and stores the file (stream `Attachments` / `CompletedAttachmentUploadResult`, a ContentVersion with the PDF mime type), but the agent answered within a second that it could not process the file, in different words each run. Nothing in the script reads `@system_variables.uploaded_files` and no action or prompt template opens a file, so the agent cannot use the content under any `mode`. To make it read a PDF or image, add a Prompt Builder flex template with a File input exposed as an agent action and feed it `@system_variables.uploaded_files[0].id` (not built here). Do not demo "upload a document and the agent reads it" without that action.
+- **Not verified:** which part of the refusal is the platform and which is the model, and whether the Embedded Service Deployment has its own attachment setting in Setup that this block does not change; if the paperclip is missing in the chat, look there.
 
 ## Changing a live ASA script (new version, safely)
 
@@ -184,6 +185,10 @@ config:
    After publish the new version came out **Inactive** with the old one still Active (2026-12-09, twice); earlier it was once already Active. Query `BotVersion` after each step; a second `activate` without `--version` can re-activate an older version.
 3. **Prove it:** retrieve again and grep for the change, then `sf agent preview start --api-name <Agent>` (the published agent, not `--authoring-bundle`), `preview send -u "..."`, `preview end`. A preview has no messaging session, so questions that need the customer's profile answer "I cannot find a profile linked to this chat" (expected, not a regression).
 4. Windows Git Bash: the `sf` shim broke on quoted `-q` queries ("'C:\Program' is not recognized"); call the node launcher instead: `"/c/Program Files/sf/client/bin/node.exe" --no-deprecation "/c/Program Files/sf/client/bin/run.js" <args>`. When comparing a skill folder with its git working copy use `diff --strip-trailing-cr` (the checkout is CRLF).
+
+## Put "ask first" rules in the action, not only in the instructions
+
+Verified 2026-12-09 on Gallagher (ID cards for a policy with two vehicles): an instruction such as "ask which vehicle" is followed most of the time, not always, and an action that sends something to the customer should not rely on it. Check the precondition inside the Apex action (chat) or flow (voice) before anything is sent or recorded, and return a clear refusal the planner must follow: `success=true`, a status such as `Vehicle needed`, no card, and a `plannerSummary` that says what was NOT done, what to ask, and "never say it was sent". Test it with an Apex test (blank and unknown value refuse, a valid value goes through). Keep the instruction too: it makes the agent ask first so the refusal is rarely hit.
 
 ## Go-live checklist
 
