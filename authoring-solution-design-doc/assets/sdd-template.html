@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Solution Design Document — [Project Name]</title>
+<style>
+/* Page setup — US Letter (change to A4 for EMEA, or run html_to_pdf.py --a4). Headers and footers are off. */
+@page { size: Letter; margin: 0.7in 0.65in 0.75in 0.65in; }
+* { box-sizing: border-box; }
+body { font-family: "Helvetica Neue", Arial, sans-serif; color:#181818; font-size:10.5pt; line-height:1.45; margin:0; }
+h1,h2,h3,h4 { color:#001E5B; font-weight:600; letter-spacing:-0.01em; }
+h1 { font-size:26pt; margin:0 0 6px; color:#fff; line-height:1.15; }
+h2 { font-size:16pt; border-bottom:2px solid #0176D3; padding-bottom:4px; margin:26px 0 10px; page-break-after:avoid; }
+h3 { font-size:12.5pt; margin:18px 0 6px; page-break-after:avoid; }
+h4 { font-size:11pt; margin:12px 0 4px; page-break-after:avoid; }
+p { margin:6px 0; }
+a { color:#0176D3; }
+table { width:100%; border-collapse:collapse; margin:8px 0 14px; font-size:9pt; }
+tr { page-break-inside:avoid; }
+th { background:#EEF5FD; color:#001E5B; text-align:left; padding:5px 6px; border-bottom:1.5px solid #0176D3; }
+td { padding:4px 6px; border-bottom:1px solid #E5E5E5; vertical-align:top; }
+code { font-family:Menlo,Consolas,monospace; font-size:8.4pt; color:#022AC0; }
+.cover { background:linear-gradient(135deg,#001E5B,#022AC0 55%,#066AFE); color:#fff; padding:64px 48px 48px; border-radius:14px; margin-bottom:22px; }
+.cover .eyebrow { font-size:9.5pt; letter-spacing:0.12em; text-transform:uppercase; opacity:.85; margin-bottom:10px; }
+.cover .sub { font-size:13pt; opacity:.92; margin:0 0 26px; }
+.cover table { margin:0; font-size:9.5pt; }
+.cover td { color:#fff; border-bottom:1px solid rgba(255,255,255,.25); padding:6px 4px; }
+.cover td:first-child { width:30%; opacity:.8; }
+.kpis { display:flex; gap:10px; margin:12px 0 18px; }
+.kpi { flex:1; background:#fff; border:1px solid #E5E5E5; border-radius:10px; padding:10px 12px; box-shadow:0 2px 10px rgba(0,30,91,.06); }
+.kpi .v { font-size:18pt; font-weight:600; color:#0176D3; } .kpi .l { font-size:8.5pt; color:#5C5C5C; }
+.callout { border-left:4px solid #0176D3; background:#EEF5FD; padding:8px 12px; border-radius:6px; margin:10px 0; page-break-inside:avoid; }
+.callout.warn { border-color:#DA9F01; background:#FFF8E6; } .callout.risk { border-color:#B60554; background:#FCEEF3; }
+.pill { display:inline-block; padding:1px 7px; border-radius:10px; font-size:8pt; font-weight:600; white-space:nowrap; }
+.p-high { background:rgba(182,5,84,.1); color:#B60554; } .p-med { background:rgba(218,159,1,.15); color:#8a6500; } .p-low { background:rgba(6,165,154,.12); color:#047a72; }
+.toc { columns:2; font-size:10pt; margin:6px 0; } .toc div { margin:2px 0; break-inside:avoid; }
+.pb { page-break-before:always; }
+.fig { text-align:center; margin:10px 0 4px; page-break-inside:avoid; } .cap { font-size:8.5pt; color:#5C5C5C; text-align:center; margin-bottom:14px; }
+.small { font-size:8.5pt; color:#5C5C5C; }
+ul, ol { margin:6px 0 10px; padding-left:22px; } li { margin:2px 0; }
+svg text { font-family:"Helvetica Neue", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+  <div class="eyebrow">Solution Design Document</div>
+  <h1>[Solution name]<br>[Customer or programme]</h1>
+  <p class="sub">[One-line subtitle: what the solution does and for whom]</p>
+  <table>
+    <tr><td>Source environment</td><td>[Org alias or environment name, edition]</td></tr>
+    <tr><td>Analysis window</td><td>[Dates the facts were collected]</td></tr>
+    <tr><td>Date</td><td>[Month D, YYYY]</td></tr>
+    <tr><td>Version</td><td>[1.0 draft]</td></tr>
+    <tr><td>Prepared by</td><td>[Name or team]</td></tr>
+  </table>
+</div>
+
+<!-- KPI strip: 4–6 headline inventory counts, taken from the real environment -->
+<div class="kpis">
+  <div class="kpi"><div class="v">[12]</div><div class="l">Custom objects</div></div>
+  <div class="kpi"><div class="v">[148]</div><div class="l">Custom fields</div></div>
+  <div class="kpi"><div class="v">[23]</div><div class="l">Lightning components</div></div>
+  <div class="kpi"><div class="v">[31]</div><div class="l">Apex classes</div></div>
+  <div class="kpi"><div class="v">[9]</div><div class="l">Agent actions</div></div>
+</div>
+
+<h3>Contents</h3>
+<div class="toc">
+  <div>1. Executive summary</div><div>2. Scope &amp; assumptions</div><div>3. Salesforce products used</div>
+  <div>4. Solution architecture</div><div>5. Data model &amp; relationships</div><div>6. Component catalogue</div>
+  <div>7. AI / integration channels</div><div>8. Security &amp; access model</div><div>9. Dependencies</div>
+  <div>10. Build &amp; deployment plan</div><div>11. Test strategy &amp; quality gates</div><div>12. Licensing (indicative)</div>
+  <div>13. Risks, open questions &amp; recommendations</div><div>Appendix A. Metadata inventory</div><div>Appendix B. Field dictionary</div>
+</div>
+
+<!-- ============================ 1 ============================ -->
+<h2 class="pb">1. Executive summary</h2>
+<p>[Paragraph 1 — the business problem and who it affects, in 2–4 sentences. Include one number from the environment.]</p>
+<p>[Paragraph 2 — what the solution delivers: the channels, the data it uses and the outcome for the user.]</p>
+<p>[Paragraph 3 — current state and what remains: what is built and verified, what is planned.]</p>
+<div class="callout"><b>Design intent.</b> [One or two sentences on the principle that shaped the design, for example "business rules live in server code once and are surfaced the same way on every channel".]</div>
+
+<!-- ============================ 2 ============================ -->
+<h2>2. Scope &amp; assumptions</h2>
+<table>
+  <tr><th style="width:50%">In scope</th><th>Out of scope</th></tr>
+  <tr><td>[Capability delivered in this release]</td><td>[Capability deliberately excluded, and why]</td></tr>
+  <tr><td>[Capability delivered in this release]</td><td>[Capability deliberately excluded, and why]</td></tr>
+  <tr><td>[Capability delivered in this release]</td><td>[Capability planned for a later phase]</td></tr>
+</table>
+<h4>Assumptions</h4>
+<ul>
+  <li>[Assumption about licences, org edition or enabled features. Recommend validating before build.]</li>
+  <li>[Assumption about data volumes, for example "≈1,440 records at go-live" (indicative).]</li>
+  <li>[Assumption about who owns the integration or the content.]</li>
+</ul>
+
+<!-- ============================ 3 ============================ -->
+<h2>3. Salesforce products used</h2>
+<table>
+  <tr><th style="width:26%">Product</th><th>Usage in this solution</th><th style="width:20%">Status</th></tr>
+  <tr><td>Service Cloud</td><td>[Cases, entitlements, console]</td><td><span class="pill p-high">Required</span></td></tr>
+  <tr><td>Agentforce</td><td>[Service agent topics and actions]</td><td><span class="pill p-high">Required</span></td></tr>
+  <tr><td>Messaging for In-App and Web</td><td>[Customer chat channel]</td><td><span class="pill p-med">Optional channel</span></td></tr>
+  <tr><td>Data Cloud</td><td>[Unified profile, future grounding]</td><td><span class="pill p-low">Future</span></td></tr>
+</table>
+
+<!-- ============================ 4 ============================ -->
+<h2 class="pb">4. Solution architecture</h2>
+<p>[Two or three sentences describing the layers and how a request flows from the experience to the data.]</p>
+
+<div class="fig">
+<svg width="700" height="400" viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Layered architecture">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#5C5C5C"/></marker></defs>
+  <!-- layer bands -->
+  <rect x="4" y="4" width="692" height="116" rx="10" fill="#EEF5FD"/>
+  <rect x="4" y="140" width="692" height="124" rx="10" fill="#F4F7FB"/>
+  <rect x="4" y="284" width="692" height="112" rx="10" fill="#EEF5FD"/>
+  <text x="16" y="22" font-size="9.5" font-weight="700" fill="#001E5B" letter-spacing="1">EXPERIENCE</text>
+  <text x="16" y="158" font-size="9.5" font-weight="700" fill="#001E5B" letter-spacing="1">SERVICE / AI LAYER</text>
+  <text x="16" y="302" font-size="9.5" font-weight="700" fill="#001E5B" letter-spacing="1">DATA LAYER</text>
+  <!-- experience boxes: Primary Blue stroke -->
+  <rect x="24" y="34" width="200" height="74" rx="8" fill="#fff" stroke="#0176D3" stroke-width="1.4"/>
+  <text x="36" y="52" font-size="10" font-weight="700" fill="#0176D3">Service console</text>
+  <text x="36" y="67" font-size="9.5" fill="#181818">Record pages, Lightning components</text>
+  <text x="36" y="81" font-size="9.5" fill="#181818">Used by service reps</text>
+  <text x="36" y="98" font-size="8.5" fill="#5C5C5C">[N] components</text>
+  <rect x="250" y="34" width="200" height="74" rx="8" fill="#fff" stroke="#0176D3" stroke-width="1.4"/>
+  <text x="262" y="52" font-size="10" font-weight="700" fill="#0176D3">Customer chat</text>
+  <text x="262" y="67" font-size="9.5" fill="#181818">Enhanced web chat</text>
+  <text x="262" y="81" font-size="9.5" fill="#181818">Used by customers</text>
+  <text x="262" y="98" font-size="8.5" fill="#5C5C5C">[N] cards</text>
+  <rect x="476" y="34" width="200" height="74" rx="8" fill="#fff" stroke="#0176D3" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="488" y="52" font-size="10" font-weight="700" fill="#0176D3">Voice channel</text>
+  <text x="488" y="67" font-size="9.5" fill="#181818">Planned: phone assistant</text>
+  <text x="488" y="81" font-size="9.5" fill="#181818">Same actions as chat</text>
+  <text x="488" y="98" font-size="8.5" fill="#5C5C5C">Future phase</text>
+  <!-- service boxes: Navy stroke -->
+  <rect x="24" y="170" width="316" height="52" rx="8" fill="#fff" stroke="#001E5B" stroke-width="1.4"/>
+  <text x="36" y="188" font-size="10" font-weight="700" fill="#001E5B">Agent topics and actions</text>
+  <text x="36" y="203" font-size="9.5" fill="#181818">[N] topics · [N] actions · prompt templates</text>
+  <rect x="360" y="170" width="316" height="52" rx="8" fill="#fff" stroke="#001E5B" stroke-width="1.4"/>
+  <text x="372" y="188" font-size="10" font-weight="700" fill="#001E5B">Flows and automation</text>
+  <text x="372" y="203" font-size="9.5" fill="#181818">Record-triggered and autolaunched flows</text>
+  <!-- shared service bar: solid Navy -->
+  <rect x="24" y="230" width="652" height="26" rx="6" fill="#001E5B"/>
+  <text x="350" y="247" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Shared service class — business rules, access checks, formatting</text>
+  <!-- data boxes -->
+  <rect x="24" y="320" width="200" height="64" rx="8" fill="#fff" stroke="#001E5B" stroke-width="1.4"/>
+  <text x="36" y="338" font-size="10" font-weight="700" fill="#001E5B">Standard objects</text>
+  <text x="36" y="353" font-size="9.5" fill="#181818">Account · Contact · Case</text>
+  <text x="36" y="367" font-size="8.5" fill="#5C5C5C">[N] records</text>
+  <rect x="250" y="320" width="200" height="64" rx="8" fill="#fff" stroke="#0176D3" stroke-width="1.6"/>
+  <text x="262" y="338" font-size="10" font-weight="700" fill="#0176D3">Custom objects</text>
+  <text x="262" y="353" font-size="9.5" fill="#181818">[Object A] · [Object B]</text>
+  <text x="262" y="367" font-size="8.5" fill="#5C5C5C">[N] records</text>
+  <rect x="476" y="320" width="200" height="64" rx="8" fill="#fff" stroke="#0176D3" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="488" y="338" font-size="10" font-weight="700" fill="#0176D3">Knowledge</text>
+  <text x="488" y="353" font-size="9.5" fill="#181818">Planned: article grounding</text>
+  <text x="488" y="367" font-size="8.5" fill="#5C5C5C">Future phase</text>
+  <!-- arrows (top-down) -->
+  <!-- keep arrows clear of the band labels at the left edge -->
+  <line x1="190" y1="108" x2="190" y2="168" stroke="#5C5C5C" stroke-width="1.2" marker-end="url(#ar)"/>
+  <line x1="400" y1="108" x2="400" y2="168" stroke="#5C5C5C" stroke-width="1.2" marker-end="url(#ar)"/>
+  <line x1="190" y1="258" x2="190" y2="318" stroke="#5C5C5C" stroke-width="1.2" marker-end="url(#ar)"/>
+  <line x1="350" y1="258" x2="350" y2="318" stroke="#5C5C5C" stroke-width="1.2" marker-end="url(#ar)"/>
+</svg>
+</div>
+<div class="cap">Figure 1 — Layered architecture. Solid outline = built; dashed outline = planned.</div>
+
+<h3>Key design decisions</h3>
+<table>
+  <tr><th style="width:28%">Decision</th><th>Rationale</th></tr>
+  <tr><td>[Rules live in one server class]</td><td>[Every channel gets the same answer; one place to test and change.]</td></tr>
+  <tr><td>[Reads and writes are separate actions]</td><td>[Writes only run on an explicit user click; reads can be called freely.]</td></tr>
+  <tr><td>[Metadata over hard-coded values]</td><td>[Catalogue rows are records, so a new item needs no deployment.]</td></tr>
+</table>
+
+<!-- ============================ 5 ============================ -->
+<h2 class="pb">5. Data model &amp; relationships</h2>
+<p>[Two sentences: the hub entity, what the new custom objects add, and how they relate to standard transactional objects.]</p>
+
+<div class="fig">
+<svg width="700" height="360" viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Entity relationship diagram">
+  <defs>
+    <!-- crow's foot: the line ends on the entity that is the "many" side -->
+    <marker id="crow" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,6 L11,0 M0,6 L11,6 M0,6 L11,12" stroke="#0176D3" stroke-width="1.2" fill="none"/></marker>
+  </defs>
+  <!-- custom objects (top): Primary Blue outline -->
+  <rect x="40" y="10" width="270" height="92" rx="6" fill="#fff" stroke="#0176D3" stroke-width="1.6"/>
+  <text x="52" y="29" font-size="10.5" font-weight="700" fill="#0176D3">Custom_Object_A__c</text>
+  <text x="52" y="46" font-size="9" fill="#181818">Name · Status__c · Type__c</text>
+  <text x="52" y="60" font-size="9" fill="#181818">Account__c · Amount__c · Start_Date__c</text>
+  <text x="52" y="76" font-size="8.5" fill="#5C5C5C">(+4 more)</text>
+  <rect x="390" y="10" width="270" height="92" rx="6" fill="#fff" stroke="#0176D3" stroke-width="1.6"/>
+  <text x="402" y="29" font-size="10.5" font-weight="700" fill="#0176D3">Custom_Object_B__c</text>
+  <text x="402" y="46" font-size="9" fill="#181818">Name · Category__c · Priority__c</text>
+  <text x="402" y="60" font-size="9" fill="#181818">Account__c · Case__c · Score__c</text>
+  <text x="402" y="76" font-size="8.5" fill="#5C5C5C">(+6 more)</text>
+  <!-- hub: standard object, Navy outline -->
+  <rect x="215" y="142" width="270" height="80" rx="6" fill="#fff" stroke="#001E5B" stroke-width="1.2"/>
+  <text x="227" y="161" font-size="10.5" font-weight="700" fill="#001E5B">Account</text>
+  <text x="227" y="178" font-size="9" fill="#181818">Name · Type · Industry · OwnerId</text>
+  <text x="227" y="192" font-size="9" fill="#181818">Tier__c · Region__c</text>
+  <text x="227" y="208" font-size="8.5" fill="#5C5C5C">(+2 custom fields)</text>
+  <!-- standard transactional objects (bottom) -->
+  <rect x="40" y="262" width="270" height="80" rx="6" fill="#fff" stroke="#001E5B" stroke-width="1.2"/>
+  <text x="52" y="281" font-size="10.5" font-weight="700" fill="#001E5B">Case</text>
+  <text x="52" y="298" font-size="9" fill="#181818">CaseNumber · Status · Priority · Origin</text>
+  <text x="52" y="312" font-size="9" fill="#181818">AccountId · ContactId · Reason__c</text>
+  <text x="52" y="328" font-size="8.5" fill="#5C5C5C">(+1 custom field)</text>
+  <rect x="390" y="262" width="270" height="80" rx="6" fill="#fff" stroke="#001E5B" stroke-width="1.2"/>
+  <text x="402" y="281" font-size="10.5" font-weight="700" fill="#001E5B">Opportunity</text>
+  <text x="402" y="298" font-size="9" fill="#181818">Name · StageName · CloseDate · Amount</text>
+  <text x="402" y="312" font-size="9" fill="#181818">AccountId · Source_Case__c</text>
+  <text x="402" y="328" font-size="8.5" fill="#5C5C5C">(+2 custom fields)</text>
+  <!-- relationships: line ends on the "many" side -->
+  <!-- draw each line FROM the "one" side (Account) TO the "many" side (the object holding the lookup) so marker-end lands on the many side -->
+  <line x1="270" y1="142" x2="175" y2="102" stroke="#0176D3" stroke-width="1.3" marker-end="url(#crow)"/>
+  <text x="40" y="128" font-size="8.5" fill="#5C5C5C">Account__c (Lookup, SetNull)</text>
+  <line x1="430" y1="142" x2="525" y2="102" stroke="#0176D3" stroke-width="1.3" marker-end="url(#crow)"/>
+  <text x="486" y="132" font-size="8.5" fill="#5C5C5C">Account__c (Lookup)</text>
+  <line x1="270" y1="222" x2="175" y2="262" stroke="#0176D3" stroke-width="1.3" marker-end="url(#crow)"/>
+  <text x="108" y="246" font-size="8.5" fill="#5C5C5C">AccountId (Lookup)</text>
+  <line x1="430" y1="222" x2="525" y2="262" stroke="#0176D3" stroke-width="1.3" marker-end="url(#crow)"/>
+  <text x="494" y="246" font-size="8.5" fill="#5C5C5C">AccountId (Lookup)</text>
+</svg>
+</div>
+<div class="cap">Figure 2 — Entity relationships. Blue outline = new custom objects; the crow's foot marks the "many" side.</div>
+
+<h3>Custom objects</h3>
+<table>
+  <tr><th style="width:26%">Object</th><th>Purpose</th><th style="width:16%">Records</th></tr>
+  <tr><td><code>Custom_Object_A__c</code></td><td>[What it stores and who uses it]</td><td>[1,440]</td></tr>
+  <tr><td><code>Custom_Object_B__c</code></td><td>[What it stores and who uses it]</td><td>[320]</td></tr>
+</table>
+<h3>Picklists and standard-object extensions</h3>
+<table>
+  <tr><th style="width:30%">Field</th><th>Values or purpose</th></tr>
+  <tr><td><code>Custom_Object_A__c.Status__c</code></td><td>[New · Active · Closed]</td></tr>
+  <tr><td><code>Case.Reason__c</code></td><td>[Standard object extension: why the customer contacted us]</td></tr>
+</table>
+
+<!-- ============================ 6 ============================ -->
+<h2 class="pb">6. Component catalogue</h2>
+<h3>User interface components</h3>
+<table>
+  <tr><th style="width:28%">Component</th><th>Function</th><th style="width:24%">Data source</th></tr>
+  <tr><td><code>exampleSummaryCard</code></td><td>[Shows the customer summary on the record page]</td><td><code>ExampleController</code></td></tr>
+  <tr><td><code>exampleActionPanel</code></td><td>[Buttons that run the next best action]</td><td><code>ExampleService</code></td></tr>
+</table>
+<h3>Server classes</h3>
+<table>
+  <tr><th style="width:28%">Class</th><th>Function</th><th style="width:24%">Data source</th></tr>
+  <tr><td><code>ExampleService</code></td><td>[Shared business rules used by every channel]</td><td><code>Account</code>, <code>Case</code></td></tr>
+  <tr><td><code>ExampleServiceTest</code></td><td>[Unit tests, 14 methods]</td><td>Test data</td></tr>
+</table>
+<h3>Other metadata</h3>
+<table>
+  <tr><th style="width:28%">Type</th><th>Members</th></tr>
+  <tr><td>Permission sets</td><td><code>Example_Access</code></td></tr>
+  <tr><td>Flows</td><td><code>Example_Create_Record</code>, <code>Example_Notify_Owner</code></td></tr>
+</table>
+
+<!-- ============================ 7 ============================ -->
+<h2 class="pb">7. AI / integration channels</h2>
+<h3>Agent topics, actions and code</h3>
+<table>
+  <tr><th style="width:24%">Topic</th><th style="width:28%">Action</th><th>Backing code</th></tr>
+  <tr><td>[Order status]</td><td>[Get order summary]</td><td><code>ExampleOrderAction</code> → <code>ExampleService</code></td></tr>
+  <tr><td>[Returns]</td><td>[Create return request]</td><td>Flow <code>Example_Create_Return</code></td></tr>
+</table>
+<h3>Channel set-up</h3>
+<table>
+  <tr><th style="width:26%">Channel</th><th>What is needed</th><th style="width:16%">Difficulty</th></tr>
+  <tr><td>Service console</td><td>[Add the component to the record page]</td><td><span class="pill p-low">Easiest</span></td></tr>
+  <tr><td>Web chat</td><td>[Messaging channel, deployment and routing flow]</td><td><span class="pill p-med">Moderate</span></td></tr>
+  <tr><td>Voice</td><td>[Telephony provider, inbound flow, speech settings]</td><td><span class="pill p-high">Most effort</span></td></tr>
+</table>
+<div class="callout"><b>Note:</b> [A set-up step that cannot be deployed as metadata and must be done in Setup.]</div>
+
+<!-- ============================ 8 ============================ -->
+<h2>8. Security &amp; access model</h2>
+<table>
+  <tr><th style="width:22%">Control</th><th>Current design</th><th>Production recommendation</th></tr>
+  <tr><td>Object access</td><td>[Permission set grants read on custom objects]</td><td>[Review per profile before go-live]</td></tr>
+  <tr><td>Record access</td><td>[Server classes run without sharing]</td><td>Add <code>WITH USER_MODE</code> to all SOQL where the rep's own access should apply.</td></tr>
+  <tr><td>Agent user</td><td>[Dedicated user, object read plus the writes it needs]</td><td>[Remove edit on fields the actions never write]</td></tr>
+</table>
+
+<!-- ============================ 9 ============================ -->
+<h2 class="pb">9. Dependencies</h2>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:26%">Prerequisite</th><th>Why</th><th style="width:14%">Reversible?</th></tr>
+  <tr><td>1</td><td>[Feature enabled in Setup]</td><td>[Components fail to compile without it]</td><td><span class="pill p-low">Yes</span></td></tr>
+  <tr><td>2</td><td>[Managed package installed]</td><td>[Compile dependency on its objects]</td><td><span class="pill p-high">No</span></td></tr>
+  <tr><td>3</td><td>[Permission set assigned]</td><td>[The agent user cannot read the data otherwise]</td><td><span class="pill p-low">Yes</span></td></tr>
+</table>
+
+<div class="fig">
+<svg width="700" height="330" viewBox="0 0 700 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dependency graph">
+  <defs><marker id="ab" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0176D3"/></marker></defs>
+  <!-- consumers: 86 x 24 boxes, Primary Blue stroke -->
+  <g font-size="9" fill="#0176D3" text-anchor="middle">
+    <rect x="30" y="14" width="86" height="24" rx="5" fill="#fff" stroke="#0176D3"/><text x="73" y="30">cardOne</text>
+    <rect x="136" y="14" width="86" height="24" rx="5" fill="#fff" stroke="#0176D3"/><text x="179" y="30">cardTwo</text>
+    <rect x="242" y="14" width="86" height="24" rx="5" fill="#fff" stroke="#0176D3"/><text x="285" y="30">panelThree</text>
+    <rect x="348" y="14" width="86" height="24" rx="5" fill="#fff" stroke="#0176D3"/><text x="391" y="30">actionFour</text>
+    <rect x="454" y="14" width="86" height="24" rx="5" fill="#fff" stroke="#0176D3"/><text x="497" y="30">flowFive</text>
+  </g>
+  <!-- the service they depend on: solid Navy bar -->
+  <rect x="30" y="130" width="510" height="34" rx="6" fill="#001E5B"/>
+  <text x="285" y="152" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">ExampleService (shared service class)</text>
+  <!-- side boxes -->
+  <rect x="566" y="96" width="112" height="70" rx="8" fill="#EEF5FD" stroke="#0176D3"/>
+  <text x="578" y="114" font-size="9.5" font-weight="700" fill="#001E5B">Shared libraries</text>
+  <text x="578" y="130" font-size="9" fill="#181818">LabelHelper</text>
+  <text x="578" y="144" font-size="9" fill="#181818">DateUtil</text>
+  <rect x="566" y="14" width="112" height="60" rx="8" fill="#F4F7FB" stroke="#E5E5E5"/>
+  <text x="578" y="32" font-size="9.5" font-weight="700" fill="#5C5C5C">No dependency</text>
+  <text x="578" y="48" font-size="9" fill="#181818">StandaloneTrigger</text>
+  <text x="578" y="62" font-size="9" fill="#181818">HealthCheck</text>
+  <!-- data objects -->
+  <g font-size="9" fill="#001E5B" text-anchor="middle">
+    <rect x="30" y="270" width="110" height="28" rx="5" fill="#fff" stroke="#001E5B"/><text x="85" y="288">Account</text>
+    <rect x="160" y="270" width="110" height="28" rx="5" fill="#fff" stroke="#001E5B"/><text x="215" y="288">Case</text>
+    <rect x="290" y="270" width="110" height="28" rx="5" fill="#fff" stroke="#0176D3" stroke-width="1.5"/><text x="345" y="288" fill="#0176D3">Custom_Object_A__c</text>
+    <rect x="420" y="270" width="120" height="28" rx="5" fill="#fff" stroke="#0176D3" stroke-width="1.5"/><text x="480" y="288" fill="#0176D3">Custom_Object_B__c</text>
+  </g>
+  <!-- arrows converge on the service, then fan out to the data -->
+  <g stroke="#0176D3" stroke-width="1.2" fill="none" marker-end="url(#ab)">
+    <line x1="73" y1="38" x2="120" y2="128"/><line x1="179" y1="38" x2="190" y2="128"/><line x1="285" y1="38" x2="285" y2="128"/>
+    <line x1="391" y1="38" x2="380" y2="128"/><line x1="497" y1="38" x2="450" y2="128"/>
+    <line x1="120" y1="164" x2="90" y2="268"/><line x1="210" y1="164" x2="215" y2="268"/><line x1="340" y1="164" x2="345" y2="268"/><line x1="450" y1="164" x2="480" y2="268"/>
+  </g>
+  <text x="30" y="322" font-size="8.5" fill="#5C5C5C">Consumers call the service; the service is the only code that reads the data objects.</text>
+</svg>
+</div>
+<div class="cap">Figure 3 — Dependency graph. Consumers converge on the shared service; data objects are read only through it.</div>
+
+<!-- ============================ 10 ============================ -->
+<h2>10. Build &amp; deployment plan</h2>
+<h3>Deployment waves</h3>
+<table>
+  <tr><th style="width:16%">Wave</th><th>Contents</th><th style="width:20%">Depends on</th></tr>
+  <tr><td>1</td><td>[Custom objects, fields, permission sets]</td><td>Prerequisites 1–3</td></tr>
+  <tr><td>2</td><td>[Server classes, tests, flows]</td><td>Wave 1</td></tr>
+  <tr><td>3</td><td>[Components, pages, agent topics and actions]</td><td>Wave 2</td></tr>
+</table>
+<h3>Delivery epics</h3>
+<table>
+  <tr><th style="width:5%">#</th><th>Epic</th><th style="width:18%">Effort (indicative)</th></tr>
+  <tr><td>1</td><td>[Data model and seed data]</td><td>[3–5 days]</td></tr>
+  <tr><td>2</td><td>[Service layer and tests]</td><td>[5–8 days]</td></tr>
+</table>
+
+<!-- ============================ 11 ============================ -->
+<h2 class="pb">11. Test strategy &amp; quality gates</h2>
+<table>
+  <tr><th style="width:28%">Area</th><th>Coverage today</th><th style="width:16%">Target</th></tr>
+  <tr><td>Server classes</td><td>[31 classes, 74% average]</td><td>≥75% each</td></tr>
+  <tr><td>UI components</td><td>[Manual only]</td><td>[Jest for logic]</td></tr>
+</table>
+<div class="callout risk"><b>Quality gate:</b> [No class below 75% coverage and no failing test may be deployed to production.]</div>
+<h4>Test approach</h4>
+<ul>
+  <li>[Unit tests per service class, using seeded data.]</li>
+  <li>[End-to-end smoke test per channel with a named record, results recorded.]</li>
+</ul>
+
+<!-- ============================ 12 ============================ -->
+<h2>12. Licensing (indicative)</h2>
+<div class="callout warn"><b>Indicative only.</b> Licence names and quantities must be confirmed with the account team before any commitment.</div>
+<table>
+  <tr><th style="width:26%">Capability</th><th>Candidate SKU(s)</th><th style="width:24%">Who needs it</th></tr>
+  <tr><td>[Service agents]</td><td>[Service Cloud licence]</td><td>[Each rep]</td></tr>
+  <tr><td>[AI agent]</td><td>[Agentforce add-on or conversation-based pricing]</td><td>[Per org or per conversation]</td></tr>
+</table>
+
+<!-- ============================ 13 ============================ -->
+<h2 class="pb">13. Risks, open questions &amp; recommendations</h2>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:30%">Finding</th><th style="width:12%">Severity</th><th>Recommendation</th></tr>
+  <tr><td>1</td><td>[Server code runs without sharing]</td><td><span class="pill p-high">High</span></td><td>Add <code>WITH USER_MODE</code> to all SOQL and review the access model.</td></tr>
+  <tr><td>2</td><td>[Single point of failure in one class]</td><td><span class="pill p-med">Medium</span></td><td>[Add a fallback response and an alert.]</td></tr>
+  <tr><td>3</td><td>[Hard-coded demo values]</td><td><span class="pill p-low">Low</span></td><td>[Move to custom metadata.]</td></tr>
+</table>
+<h4>Open business questions</h4>
+<ol>
+  <li>[Who owns the catalogue content after go-live?]</li>
+  <li>[Which channels are in the first release?]</li>
+</ol>
+
+<!-- ============================ APPENDICES ============================ -->
+<h2 class="pb">Appendix A. Metadata inventory</h2>
+<table>
+  <tr><th style="width:28%">Type</th><th>Members</th></tr>
+  <tr><td>ApexClass</td><td><code>ExampleService</code>, <code>ExampleServiceTest</code></td></tr>
+  <tr><td>CustomObject</td><td><code>Custom_Object_A__c</code>, <code>Custom_Object_B__c</code></td></tr>
+  <tr><td>LightningComponentBundle</td><td><code>exampleSummaryCard</code>, <code>exampleActionPanel</code></td></tr>
+  <tr><td>PermissionSet</td><td><code>Example_Access</code></td></tr>
+</table>
+
+<h2 class="pb">Appendix B. Field dictionary</h2>
+<table>
+  <tr><th style="width:30%">Object</th><th style="width:28%">Field</th><th>Type</th></tr>
+  <tr><td><code>Custom_Object_A__c</code></td><td><code>Status__c</code></td><td>Picklist (New, Active, Closed)</td></tr>
+  <tr><td><code>Custom_Object_A__c</code></td><td><code>Account__c</code></td><td>Lookup(Account), SetNull</td></tr>
+  <tr><td><code>Custom_Object_B__c</code></td><td><code>Score__c</code></td><td>Number(5,2)</td></tr>
+</table>
+
+<p class="small" style="margin-top:22px">Source: [environment name], analysed [date]. Counts are point-in-time; estimates are indicative. This document contains no credentials or user-identifying data.</p>
+
+</body>
+</html>

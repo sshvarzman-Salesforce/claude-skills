@@ -1,6 +1,6 @@
 # Claude Code Skills
 
-A collection of **166 Claude Code skills** for Salesforce development — Agentforce, Service Cloud, OmniStudio, Data Cloud, LWC, metadata, B2B Commerce, and more. Each skill is a self-contained folder with a `SKILL.md` (and optional `references/` and `assets/`) that Claude Code loads on demand.
+A collection of **167 Claude Code skills** for Salesforce development — Agentforce, Service Cloud, OmniStudio, Data Cloud, LWC, metadata, B2B Commerce, and more. Each skill is a self-contained folder with a `SKILL.md` (and optional `references/` and `assets/`) that Claude Code loads on demand.
 
 ## What is a skill?
 
@@ -43,7 +43,7 @@ Restart Claude Code (or start a new session) and the skills appear in the availa
 
 ## Skills included
 
-166 skills, listed alphabetically:
+167 skills, listed alphabetically:
 
 - `activating-datacloud`
 - `afcc-callback-routing-design`
@@ -62,6 +62,7 @@ Restart Claude Code (or start a new session) and the skills appear in the availa
 - `applying-slds`
 - `assigning-sra-via-flow`
 - `authoring-serviceplanner-sra-topics`
+- `authoring-solution-design-doc`
 - `build-agentforce-service-demo`
 - `building-contact-center-kpis-agentwork`
 - `building-entitlements-slas`
@@ -210,6 +211,10 @@ Restart Claude Code (or start a new session) and the skills appear in the availa
 - `voice-flow-builder`
 
 ### Recently added
+
+**Solution Design Document (SDD) as a PDF** - `authoring-solution-design-doc` writes a delivery-grade Solution Design Document as one self-contained HTML file and renders it to PDF, following the **SDD PDF Design Guide (DK)**: navy and blue palette, cover panel with metadata table, KPI strip, two-column contents, the 13 standard sections plus Appendix A (metadata inventory) and B (field dictionary), status pills, callouts, and three hand-built inline-SVG diagrams (layered architecture, entity relationship diagram with crow's-foot on the many side, dependency graph). It ships the full guide (`references/`), a working fill-in template with every component (`assets/sdd-template.html`, plus an 11-page preview PDF), a headless-Chromium HTML-to-PDF script (`scripts/html_to_pdf.py`, Letter or A4) and a page-image script for the visual check (`scripts/pdf_to_png.py`). Its rules: counts and names come from the real environment, estimates are labelled indicative, and no secrets or customer data go in the document. **Verified:** the unfilled template renders to 11 clean pages with Edge on Windows; **not verified:** a full 15-25 page SDD built from a real org with it, and rendering on macOS or Linux.
+
+- `authoring-solution-design-doc`
 
 **Salesforce Voice Flow Builder (IVR flows as JSON)** - `voice-flow-builder` designs, generates, validates, reads and debugs Voice Flow Builder flows (`VoiceWorkflowDefinition` / `VoiceWorkflowVersion`, the voiceFlowBuilderHomeApp): the five node types (play prompt, get caller intent, collect single slot, CRM action, terminal), intents, slots, DTMF, retries, CRM actions and Apex tools, and terminals with outputs. It ships the reference docs (schema, nodes, actions and Apex, runtime rules the builder's Issues panel does not catch, workflow), a static validator (`node scripts/validate.cjs flow.json`), a script that reads a flow version from an org (`scripts/vf-read.sh`), a complete reference flow and a minimal starter template, and three working invocable Apex classes with tests. **Not verified:** writing a version back through the Metadata API (reads were; the builder UI import is the proven path), fields never seen in the five source flows, and live-call behavior (speech recognition, voice quality, barge-in); the skill says so.
 
