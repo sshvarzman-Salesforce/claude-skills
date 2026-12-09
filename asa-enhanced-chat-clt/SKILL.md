@@ -1,6 +1,6 @@
 ---
 name: asa-enhanced-chat-clt
-description: Build and wire Custom Lightning Type (CLT) cards for a CUSTOMER-FACING Agentforce Service Agent (ASA, Agent Script .agent) on the Enhanced Chat v2 channel. TRIGGER when the user builds, fixes or reviews cards for an ASA / customer chat / Enhanced Chat / "ASA for Chat" agent, asks which CLT channel to use, or edits a CLT's UI Configuration channel. Covers: the CLT channel is Enhanced Chat v2 (enhancedWebChat/ folder), NOT the messaging channel; the exact bundle layout; how the Agent Script YAML binds a CLT output; display flags; variable bindings; verification. DO NOT TRIGGER for rep-facing Service Rep Assistant (ServicePlanner) cards, use sf-clt-builder and its Card Kit for those.
+description: Build and wire Custom Lightning Type (CLT) cards for a CUSTOMER-FACING Agentforce Service Agent (ASA, Agent Script .agent) on the Enhanced Chat v2 channel. TRIGGER when the user builds, fixes or reviews cards for an ASA / customer chat / Enhanced Chat / "ASA for Chat" agent, asks which CLT channel to use, or edits a CLT's UI Configuration channel. Covers: the CLT channel is Enhanced Chat v2 (enhancedWebChat/ folder), NOT the messaging channel; the exact bundle layout; how the Agent Script YAML binds a CLT output; display flags; variable bindings; verification. Also covers (added 2026-12-09): allowing customer FILE UPLOADS in the chat (Agent Script `config.file_upload.mode`: auto / managed / disabled / error, there is no "always"; plus the one instruction sentence the agent needs) and the safe way to publish a NEW VERSION of a live ASA script (retrieve the live bundle first, validate, publish, activate once with --version, retest). TRIGGER also on "allow file upload", "attachments in the chat", "file_upload", "publish a new agent version", "update the agent script". DO NOT TRIGGER for rep-facing Service Rep Assistant (ServicePlanner) cards, use sf-clt-builder and its Card Kit for those.
 ---
 
 # CLT cards for a customer-facing ASA on Enhanced Chat v2
@@ -143,6 +143,48 @@ Other targets seen in the same agent: `flow://<FlowApiName>` (OTP, lock/unlock, 
 
 **Keep one planner-visible output** (`status`, `plannerSummary`, `success` with `filter_from_agent: False`) or the planner apologises even when the card rendered.
 
+## File uploads in the chat (`config.file_upload`)
+
+The `config` block takes an optional `file_upload` sub-block (docs: `developer.salesforce.com/docs/ai/agentforce/guide/ascript-blocks.html#allowed-mode-values`):
+
+```yaml
+config:
+    agent_label: "Gallagher ASA Chat"
+    developer_name: "Gallagher_ASA_Chat"
+    file_upload:
+        mode: "auto"                 # required when the block is present
+        message: "Try again."        # optional; shown when an upload is rejected (mode: error)
+```
+
+| `mode` | Meaning |
+|---|---|
+| `auto` | Default. Uploaded files are made available to the agent. **This is "allow uploads".** |
+| `managed` | Fine-grained control: slice `@system_variables.uploaded_files[0:5]` into individual subagents. |
+| `disabled` | Uploads are rejected, nothing is shown to the customer. |
+| `error` | Uploads are rejected and treated as an error; `message` is shown, or Agentforce generates one. |
+
+- **There is no `always` value.** A script with no `file_upload` block behaves as `auto`; set it explicitly so the intent is visible and reviewable.
+- **The mode does not change what the model says.** Verified 2026-12-09 on `Gallagher_ASA_Chat` (GallagherOrg): with only `mode: "auto"`, the agent answered "I can't accept uploads here" to "Can I upload a photo?". After one added sentence in `system.instructions`, it answered "Yes, you can upload a photo ... please go ahead and attach the file": *"Customers can attach photos and documents in this chat. Never tell a customer that uploads are not supported: if they want to send a file, invite them to attach it, and when one arrives, thank them and keep helping."* Add the sentence together with the mode; do not promise that the agent can read the file's contents.
+- **Not verified:** a real file arriving in a live Enhanced Chat v2 chat, and what the agent can do with it. The CLI preview cannot attach files. The Embedded Service Deployment / messaging channel has its own attachment settings in Setup that this block does not change; if the paperclip is missing in the chat, look there.
+
+## Changing a live ASA script (new version, safely)
+
+1. **Retrieve the live bundle first.** The local `.agent` is often stale: someone edited the agent in Agent Builder (the Gallagher chat agent's local copy lacked a whole `connection messaging` block that was live). Check the versions, then retrieve into a folder INSIDE the project (the output dir must be inside the project):
+   ```bash
+   sf data query -o <org> -q "SELECT VersionNumber, Status FROM BotVersion WHERE BotDefinition.DeveloperName='<Agent>' ORDER BY VersionNumber"
+   sf project retrieve start -m AiAuthoringBundle:<Agent> -o <org> --output-dir _live      # returns <Agent>_<N>, the live version
+   ```
+   Back up the old local file, copy the retrieved `.agent` over `force-app/.../aiAuthoringBundles/<Agent>/<Agent>.agent` (the local `bundle-meta.xml` stays without a `<target>`), and `diff` them so you know what you would have dropped. Do not regenerate the agent from an old generator script over it.
+2. Edit the script, then:
+   ```bash
+   sf agent validate authoring-bundle --api-name <Agent> -o <org>
+   sf agent publish  authoring-bundle --api-name <Agent> -o <org>        # creates version N+1
+   sf agent activate --api-name <Agent> --version <N+1> -o <org>          # ONCE, always with --version
+   ```
+   After publish the new version came out **Inactive** with the old one still Active (2026-12-09, twice); earlier it was once already Active. Query `BotVersion` after each step; a second `activate` without `--version` can re-activate an older version.
+3. **Prove it:** retrieve again and grep for the change, then `sf agent preview start --api-name <Agent>` (the published agent, not `--authoring-bundle`), `preview send -u "..."`, `preview end`. A preview has no messaging session, so questions that need the customer's profile answer "I cannot find a profile linked to this chat" (expected, not a regression).
+4. Windows Git Bash: the `sf` shim broke on quoted `-q` queries ("'C:\Program' is not recognized"); call the node launcher instead: `"/c/Program Files/sf/client/bin/node.exe" --no-deprecation "/c/Program Files/sf/client/bin/run.js" <args>`. When comparing a skill folder with its git working copy use `diff --strip-trailing-cr` (the checkout is CRLF).
+
 ## Go-live checklist
 
 1. LT bundle has `enhancedWebChat/renderer.json` (retrieve to confirm it saved). Smoke-test the Apex action itself first (anonymous Apex), then the card in the live chat; first render can need a second try.
@@ -150,6 +192,7 @@ Other targets seen in the same agent: `flow://<FlowApiName>` (OTP, lock/unlock, 
 3. **The Einstein Agent User profile has Apex class access to every action, helper and LWC-called class** (see the HARD REQUIREMENT section above; a permission set alone was not enough in ECv2 field tests). Also in `sf-clt-builder` "ECv2 go-live gate".
 4. The Embedded Service Deployment is hosted on the Experience Cloud site and **republished after any agent or CLT change**.
 5. Customer-safe payload: no rep-only fields on an ASA type.
+6. If customers should send files: `config.file_upload.mode: "auto"` plus the instruction sentence (see the file upload section), and check the deployment's attachment setting.
 
 ## Related
 
